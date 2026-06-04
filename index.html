@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PATTERN TOOL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&family=Noto+Sans+TC:wght@700;900&family=Oswald:wght@700&family=Playfair+Display:wght@700;900&family=Montserrat:wght@700;900&family=Space+Grotesk:wght@700&family=Raleway:wght@800;900&family=Anton&family=Righteous&family=Abril+Fatface&family=Black+Han+Sans&family=Permanent+Marker&family=Teko:wght@700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0f0f;
+  --panel: #1a1a1a;
+  --border: #2e2e2e;
+  --text: #f0f0f0;
+  --muted: #666;
+  --accent-o: #ff4713;
+  --accent-g: #3ebf2f;
+  --accent-b: #1b5fff;
+  --accent-y: #f5d800;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ─── LEFT PANEL ─── */
+#left-panel {
+  width: 220px;
+  min-width: 220px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.panel-header {
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: var(--accent-y);
+  line-height: 1;
+}
+
+.panel-header p {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: 0.05em;
+}
+
+.section {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-label {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* ─── TOOLBAR (tools row) ─── */
+#toolbar {
+  display: flex;
+  gap: 5px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tool-btn {
+  flex: 1;
+  min-width: 40px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  padding: 7px 4px 5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  letter-spacing: 0.03em;
+}
+
+.tool-btn:hover { border-color: var(--accent-y); color: var(--text); }
+.tool-btn.active { border-color: var(--accent-y); background: #232300; color: var(--accent-y); }
+.tool-btn svg { opacity: 0.85; }
+
+.shape-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.shape-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 10px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s, background 0.15s;
+  letter-spacing: 0.05em;
+}
+
+.shape-btn:hover { border-color: var(--accent-y); }
+.shape-btn.active { border-color: var(--accent-y); background: #232300; }
+.shape-btn svg { opacity: 0.85; }
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.color-row label { font-size: 10px; color: var(--muted); flex: 1; }
+
+input[type="color"] {
+  width: 32px; height: 24px;
+  border: 1px solid var(--border);
+  background: none;
+  cursor: pointer;
+  padding: 1px;
+}
+
+.slider-row { margin-bottom: 10px; }
+
+.slider-row .row-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.slider-row label { font-size: 10px; color: var(--muted); }
+.slider-val { font-size: 10px; color: var(--accent-y); }
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-y);
+  height: 3px;
+  cursor: pointer;
+}
+
+.dot-shape-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.dot-shape-opt {
+  width: 32px; height: 32px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.dot-shape-opt:hover { border-color: var(--accent-y); }
+.dot-shape-opt.active { border-color: var(--accent-y); background: #232300; }
+
+.swatch-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.swatch {
+  width: 22px; height: 22px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.swatch:hover { transform: scale(1.15); border-color: #fff4; }
+
+.action-btn {
+  width: 100%;
+  padding: 9px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, color 0.15s;
+  margin-bottom: 6px;
+}
+
+.action-btn:hover { border-color: var(--accent-y); color: var(--accent-y); }
+.action-btn.danger:hover { border-color: var(--accent-o); color: var(--accent-o); }
+.action-btn.export { border-color: var(--accent-g); color: var(--accent-g); }
+.action-btn.export:hover { background: #0a1f0a; }
+
+/* ─── CANVAS ─── */
+#canvas-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #080808;
+  position: relative;
+  overflow: hidden;
+}
+
+/* checkerboard background to indicate canvas area */
+#canvas-bg {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(45deg, #111 25%, transparent 25%),
+    linear-gradient(-45deg, #111 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #111 75%),
+    linear-gradient(-45deg, transparent 75%, #111 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  pointer-events: none;
+}
+
+#main-canvas {
+  display: block;
+  cursor: crosshair;
+  box-shadow: 0 0 60px #0008;
+  transform-origin: center center;
+  position: relative;
+}
+
+#drag-hint {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+
+/* ─── ZOOM CONTROLS ─── */
+#zoom-controls {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 4px;
+  z-index: 10;
+}
+
+.zoom-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 3px 7px;
+  transition: color 0.1s;
+  line-height: 1;
+}
+
+.zoom-btn:hover { color: var(--accent-y); }
+
+#zoom-label {
+  font-size: 10px;
+  color: var(--text);
+  min-width: 42px;
+  text-align: center;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+}
+
+#zoom-label:hover { color: var(--accent-y); }
+
+/* ─── UNDO/REDO hint ─── */
+#history-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+/* ─── RIGHT PANEL ─── */
+#right-panel {
+  width: 210px;
+  min-width: 210px;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+#shape-list { flex: 1; overflow-y: auto; }
+
+.shape-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+  font-size: 10px;
+}
+
+.shape-item:hover { background: #222; }
+.shape-item.selected { background: #232300; }
+
+.shape-item-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.shape-item-name { flex: 1; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.layer-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  padding: 1px 3px;
+  transition: color 0.15s;
+}
+
+.layer-btn:hover { color: var(--accent-y); }
+
+.shape-item-del {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  transition: color 0.15s;
+}
+
+.shape-item-del:hover { color: var(--accent-o); }
+
+#selected-controls {
+  border-top: 1px solid var(--border);
+  padding: 12px;
+}
+
+#selected-controls.hidden { display: none; }
+#selected-controls .section-label { margin-bottom: 8px; }
+
+.upload-area {
+  border: 1px dashed var(--border);
+  padding: 10px;
+  text-align: center;
+  font-size: 9px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s;
+  letter-spacing: 0.05em;
+}
+
+.upload-area:hover { border-color: var(--accent-b); color: var(--accent-b); }
+#img-upload { display: none; }
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
+
+/* Resize hint badge */
+.hint-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  background: #111;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); }
+
+.shape-item.drag-over-above { border-top: 2px solid var(--accent-y); }
+.shape-item.drag-over-below { border-bottom: 2px solid var(--accent-y); }
+.shape-item.dragging { opacity: 0.35; }
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div id="left-panel">
+  <div class="panel-header">
+    <h1>PATTERN<br>TOOL</h1>
+    <p>點陣圖樣生成器 v2.0</p>
+  </div>
+
+  <!-- MAIN TOOLS -->
+  <div id="toolbar">
+    <button class="tool-btn" id="tool-select" data-tool="select" onclick="setTool('select')" title="選取 (V)">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2 L3 14 L7 10 L10 16 L12 15 L9 9 L14 9 Z" fill="currentColor"/></svg>
+      選取
+    </button>
+    <button class="tool-btn active" id="tool-ellipse" data-tool="ellipse" onclick="setTool('ellipse')" title="橢圓 (E) · Shift=正圓">
+      <svg width="18" height="18"><ellipse cx="9" cy="9" rx="7" ry="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      橢圓
+    </button>
+    <button class="tool-btn" id="tool-rect" data-tool="rect" onclick="setTool('rect')" title="矩形 (R)">
+      <svg width="18" height="18"><rect x="2" y="4" width="14" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      矩形
+    </button>
+    <button class="tool-btn" id="tool-triangle" data-tool="triangle" onclick="setTool('triangle')" title="三角形 (G)">
+      <svg width="18" height="18" viewBox="0 0 18 18"><polygon points="9,2 17,16 1,16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      三角形
+    </button>
+    <button class="tool-btn" id="tool-blob" data-tool="blob" onclick="setTool('blob')" title="有機形 (B)">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 6 C2 8 2 13 5 14 C8 16 13 15 15 13 C18 10 16 5 13 4 C10 2 6 4 4 6Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      有機形
+    </button>
+    <button class="tool-btn" id="tool-brush" data-tool="brush" onclick="setTool('brush')" title="筆刷 (P)">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M13 2 L16 5 L7 14 C6 15 4 15 3 14 C3 13 3 11 4 10 Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="3.5" cy="14.5" r="1.5" fill="currentColor"/></svg>
+      筆刷
+    </button>
+    <button class="tool-btn" id="tool-pen" data-tool="pen" onclick="setTool('pen')" title="鋼筆 (N)">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 15 L7 11 L11 4 L14 7 L7 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="11" cy="4" r="2" fill="currentColor"/><circle cx="14" cy="7" r="2" fill="currentColor"/></svg>
+      鋼筆
+    </button>
+    <button class="tool-btn" id="tool-text" data-tool="text" onclick="setTool('text')" title="文字 (T)" style="grid-column:span 2;">
+      <svg width="18" height="18" viewBox="0 0 18 18"><text x="2" y="15" font-size="15" font-weight="bold" fill="none" stroke="currentColor" stroke-width="1" font-family="serif">T</text></svg>
+      文字
+    </button>
+  </div>
+
+  <div class="section">
+    <div class="color-row">
+      <label>形狀顏色</label>
+      <input type="color" id="shape-color" value="#ff4713">
+    </div>
+    <div id="brush-width-row" class="slider-row" style="display:none">
+      <div class="row-top"><label>筆刷粗細</label><span class="slider-val" id="brush-width-val">20</span></div>
+      <input type="range" id="brush-width" min="4" max="120" value="20" oninput="brushWidth=+this.value;document.getElementById('brush-width-val').textContent=this.value">
+    </div>
+    <div id="pen-hint-row" style="display:none;font-size:9px;color:var(--muted);line-height:1.6;margin-bottom:8px;">
+      點擊放錨點<br>拖曳拉曲線手柄<br>點第一個錨點閉合<br>Enter / 雙擊 完成開放路徑
+    </div>
+    <div class="upload-area" onclick="document.getElementById('img-upload').click()">
+      <input type="file" id="img-upload" accept="image/*" onchange="handleImageUpload(event)">
+      ＋ 匯入圖片形狀
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">點陣設定</div>
+    <div class="section-label" style="margin-bottom:5px;">點的形狀</div>
+    <div class="dot-shape-row">
+      <div class="dot-shape-opt active" data-ds="circle" onclick="setDotShape('circle')" title="圓形">
+        <svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="square" onclick="setDotShape('square')" title="正方形">
+        <svg width="16" height="16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="triangle" onclick="setDotShape('triangle')" title="三角形">
+        <svg width="16" height="16"><polygon points="8,2 15,14 1,14" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="pentagon" onclick="setDotShape('pentagon')" title="五邊形">
+        <svg width="16" height="16"><polygon points="8,1 15,6 12,14 4,14 1,6" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="diamond" onclick="setDotShape('diamond')" title="菱形">
+        <svg width="16" height="16"><polygon points="8,1 15,8 8,15 1,8" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="heart" onclick="setDotShape('heart')" title="愛心">
+        <svg width="16" height="16"><path d="M8 14 C8 14 2 9.5 2 5.5 C2 3 4 1.5 6 2.5 C7 3 7.5 3.8 8 4.5 C8.5 3.8 9 3 10 2.5 C12 1.5 14 3 14 5.5 C14 9.5 8 14 8 14Z" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="star" onclick="setDotShape('star')" title="星形">
+        <svg width="16" height="16"><polygon points="8,1 9.8,6 15,6 10.9,9.2 12.4,14.5 8,11.5 3.6,14.5 5.1,9.2 1,6 6.2,6" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="cross" onclick="setDotShape('cross')" title="十字">
+        <svg width="16" height="16"><polygon points="6,1 10,1 10,6 15,6 15,10 10,10 10,15 6,15 6,10 1,10 1,6 6,6" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="rounded" onclick="setDotShape('rounded')" title="圓角方">
+        <svg width="16" height="16"><rect x="2" y="2" width="12" height="12" rx="3" fill="none" stroke="#aaa" stroke-width="1.5"/></svg>
+      </div>
+      <div class="dot-shape-opt" data-ds="xmark" onclick="setDotShape('xmark')" title="叉叉">
+        <svg width="16" height="16"><line x1="3" y1="3" x2="13" y2="13" stroke="#aaa" stroke-width="2.5" stroke-linecap="round"/><line x1="13" y1="3" x2="3" y2="13" stroke="#aaa" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="row-top"><label>點的大小</label><span class="slider-val" id="dot-size-val">6</span></div>
+      <input type="range" id="dot-size" min="2" max="16" value="6" oninput="dotRadius=+this.value;document.getElementById('dot-size-val').textContent=this.value;render()">
+    </div>
+
+    <div class="slider-row">
+      <div class="row-top"><label>點的間距</label><span class="slider-val" id="dot-spacing-val">18</span></div>
+      <input type="range" id="dot-spacing" min="8" max="40" value="18" oninput="dotSpacing=+this.value;document.getElementById('dot-spacing-val').textContent=this.value;render()">
+    </div>
+
+    <div class="color-row">
+      <label>空心邊框色</label>
+      <input type="color" id="dot-border-color" value="#cccccc" oninput="dotBorderColor=this.value;render()">
+    </div>
+
+    <div class="slider-row">
+      <div class="row-top"><label>邊框粗細</label><span class="slider-val" id="border-w-val">1</span></div>
+      <input type="range" id="border-w" min="0.5" max="4" step="0.5" value="1" oninput="dotBorderWidth=+this.value;document.getElementById('border-w-val').textContent=this.value;render()">
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="show-empty" checked onchange="render()">
+      顯示空心點（底色區）
+    </label>
+
+    <div style="margin-top:4px;border-top:1px solid var(--border);padding-top:10px;">
+      <div class="section-label" style="margin-bottom:6px;">填色模式</div>
+      <div style="display:flex;gap:6px;">
+        <button class="fill-mode-btn active" id="btn-sample" onclick="setFillMode('sample')" style="flex:1;padding:8px 4px;background:var(--bg);border:1px solid var(--accent-y);color:var(--accent-y);font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;letter-spacing:0.05em;">
+          ● 全填色
+        </button>
+        <button class="fill-mode-btn" id="btn-clip" onclick="setFillMode('clip')" style="flex:1;padding:8px 4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;letter-spacing:0.05em;">
+          ◐ 切齊邊緣
+        </button>
+      </div>
+      <div style="font-size:9px;color:var(--muted);margin-top:6px;line-height:1.5">
+        切齊：點被形狀邊緣截斷<br>全填：點心在內就整顆填
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">底色</div>
+    <div class="color-row">
+      <label>背景顏色</label>
+      <input type="color" id="bg-color" value="#ffffff" oninput="setBg(this.value)">
+    </div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#ffffff" onclick="setBg('#ffffff')"></div>
+      <div class="swatch" style="background:#0f0f0f" onclick="setBg('#0f0f0f')"></div>
+      <div class="swatch" style="background:#f5d800" onclick="setBg('#f5d800')"></div>
+      <div class="swatch" style="background:#1b5fff" onclick="setBg('#1b5fff')"></div>
+      <div class="swatch" style="background:#ff4713" onclick="setBg('#ff4713')"></div>
+      <div class="swatch" style="background:#3ebf2f" onclick="setBg('#3ebf2f')"></div>
+      <div class="swatch" style="background:#f5f0e8" onclick="setBg('#f5f0e8')"></div>
+      <div class="swatch" style="background:#1a0a2e" onclick="setBg('#1a0a2e')"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">畫布尺寸</div>
+    <div class="shape-grid">
+      <button class="action-btn" onclick="resizeCanvas(600,600)">600×600</button>
+      <button class="action-btn" onclick="resizeCanvas(800,600)">800×600</button>
+      <button class="action-btn" onclick="resizeCanvas(900,1200)">A4 直</button>
+      <button class="action-btn" onclick="resizeCanvas(1200,900)">A4 橫</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <button class="action-btn export" onclick="exportPNG()">↓ 匯出 PNG</button>
+    <button class="action-btn export" onclick="exportSVG()" style="border-color:#7b61ff;color:#7b61ff;" onmouseover="this.style.background='#0d0a1f'" onmouseout="this.style.background=''">↓ 匯出 SVG</button>
+    <button class="action-btn danger" onclick="clearAll()">✕ 清除全部</button>
+  </div>
+</div>
+
+<!-- CANVAS -->
+<div id="canvas-wrap">
+  <div id="canvas-bg"></div>
+  <canvas id="main-canvas"></canvas>
+  <div id="drag-hint">點擊拖曳繪製形狀 · 選取後可拖拉角落控點縮放 · 滾輪縮放畫布</div>
+  <div class="hint-badge" id="mode-badge" style="display:none"></div>
+
+  <!-- Zoom controls -->
+  <div id="zoom-controls">
+    <button class="zoom-btn" onclick="changeZoom(0.8)" title="縮小">−</button>
+    <span id="zoom-label" onclick="resetZoom()" title="點擊重設">100%</span>
+    <button class="zoom-btn" onclick="changeZoom(1.25)" title="放大">+</button>
+  </div>
+
+  <div id="history-hint">Ctrl+Z 回上步 · Ctrl+Y 重做</div>
+
+  <!-- Text editor overlay -->
+  <div id="text-editor" style="display:none;position:fixed;pointer-events:all;z-index:9999;">
+    <input id="text-input" autocomplete="off" spellcheck="false"
+      style="background:transparent;border:none;outline:2px solid var(--accent-y);outline-offset:4px;
+             color:var(--text);caret-color:var(--accent-y);
+             font-family:'Bebas Neue',sans-serif;font-size:48px;
+             min-width:60px;width:auto;padding:2px 4px;letter-spacing:0.05em;
+             text-shadow:0 0 8px #0008;">
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div id="right-panel">
+  <div class="section">
+    <div class="section-label">形狀圖層</div>
+    <div style="font-size:9px;color:var(--muted);line-height:1.5;">拖拉移動順序 · × 刪除</div>
+  </div>
+
+  <div id="shape-list"></div>
+
+  <div id="selected-controls" class="hidden section">
+    <div class="section-label">選取形狀</div>
+
+    <div class="color-row">
+      <label>顏色</label>
+      <input type="color" id="sel-color" oninput="updateSelectedColor(this.value)">
+    </div>
+
+    <div class="slider-row">
+      <div class="row-top"><label>旋轉</label><span class="slider-val" id="sel-rot-val">0°</span></div>
+      <input type="range" id="sel-rotation" min="0" max="360" value="0" oninput="updateSelectedProp('rotation',+this.value);document.getElementById('sel-rot-val').textContent=this.value+'°'">
+    </div>
+
+    <div class="slider-row">
+      <div class="row-top"><label>圓角（矩形）</label><span class="slider-val" id="sel-radius-val">0</span></div>
+      <input type="range" id="sel-radius" min="0" max="200" value="0" oninput="updateSelectedProp('radius',+this.value);document.getElementById('sel-radius-val').textContent=this.value">
+    </div>
+
+    <div class="slider-row">
+      <div class="row-top"><label>透明度</label><span class="slider-val" id="sel-opacity-val">100%</span></div>
+      <input type="range" id="sel-opacity" min="10" max="100" value="100" oninput="updateSelectedProp('opacity',+this.value);document.getElementById('sel-opacity-val').textContent=this.value+'%'">
+    </div>
+
+    <!-- Text-only controls -->
+    <div id="text-controls" style="display:none;margin-top:6px;border-top:1px solid var(--border);padding-top:10px;">
+      <div class="section-label" style="margin-bottom:6px;">文字設定</div>
+      <div class="slider-row">
+        <div class="row-top"><label>字體大小</label><span class="slider-val" id="sel-fontsize-val">48</span></div>
+        <input type="range" id="sel-fontsize" min="12" max="300" value="48"
+          oninput="updateTextProp('fontSize',+this.value);document.getElementById('sel-fontsize-val').textContent=this.value">
+      </div>
+      <div class="color-row" style="margin-bottom:6px;">
+        <label>字型</label>
+        <select id="sel-fontfamily" onchange="updateTextProp('fontFamily',this.value)"
+          style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);
+                 font-family:'DM Mono',monospace;font-size:10px;padding:3px;">
+          <option value="Bebas Neue">Bebas Neue</option>
+          <option value="Anton">Anton</option>
+          <option value="Oswald">Oswald</option>
+          <option value="Teko">Teko</option>
+          <option value="Righteous">Righteous</option>
+          <option value="Abril Fatface">Abril Fatface</option>
+          <option value="Permanent Marker">Permanent Marker</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Raleway">Raleway</option>
+          <option value="Space Grotesk">Space Grotesk</option>
+          <option value="Playfair Display">Playfair Display</option>
+          <option value="DM Mono">DM Mono</option>
+          <option value="Black Han Sans">黑漢 Sans（中文）</option>
+          <option value="Noto Sans TC">Noto Sans TC（中文）</option>
+          <option value="Impact">Impact</option>
+          <option value="Georgia">Georgia</option>
+          <option value="serif">Serif</option>
+        </select>
+      </div>
+      <button class="action-btn" onclick="editTextContent()" style="margin-bottom:4px">✏ 編輯文字內容</button>
+    </div>
+
+    <!-- Image-only controls -->
+    <div id="img-controls" style="display:none;margin-top:6px;border-top:1px solid var(--border);padding-top:10px;">
+      <div class="section-label" style="margin-bottom:8px;">圖片顯示方式</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+        <label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;">
+          <input type="radio" name="img-mode" value="dots" checked onchange="setImageMode('dots')"
+            style="margin-top:2px;accent-color:var(--accent-y)">
+          <span style="font-size:10px;line-height:1.5">
+            <span style="color:var(--accent-y)">● 點點化（預設）</span><br>
+            <span style="color:var(--muted);font-size:9px">每顆點從照片取樣顏色</span>
+          </span>
+        </label>
+        <label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;">
+          <input type="radio" name="img-mode" value="mask" onchange="setImageMode('mask')"
+            style="margin-top:2px;accent-color:var(--accent-y)">
+          <span style="font-size:10px;line-height:1.5">
+            <span style="color:var(--text)">○ 原圖點點</span><br>
+            <span style="color:var(--muted);font-size:9px">照片完整顯示在點點裡</span>
+          </span>
+        </label>
+        <label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;">
+          <input type="radio" name="img-mode" value="silhouette" onchange="setImageMode('silhouette')"
+            style="margin-top:2px;accent-color:var(--accent-y)">
+          <span style="font-size:10px;line-height:1.5">
+            <span style="color:var(--text)">◼ 純色剪影</span><br>
+            <span style="color:var(--muted);font-size:9px">圖片輪廓填成單一顏色</span>
+          </span>
+        </label>
+      </div>
+      <div id="silhouette-color-row" class="color-row" style="display:none">
+        <label>剪影顏色</label>
+        <input type="color" id="silhouette-color" value="#000000"
+          oninput="updateSilhouetteColor(this.value)">
+      </div>
+    </div>
+
+    <button class="action-btn danger" onclick="deleteSelected()" style="margin-top:4px">✕ 刪除</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────
+const canvas = document.getElementById('main-canvas');
+const ctx = canvas.getContext('2d');
+const offCanvas = document.createElement('canvas');
+const offCtx = offCanvas.getContext('2d');
+
+let shapes = [];
+let selectedId = null;
+let activeTool = 'ellipse';
+let dotRadius = 6;
+let dotSpacing = 18;
+let dotBorderColor = '#cccccc';
+let dotBorderWidth = 1;
+let dotShape = 'circle';
+let bgColor = '#ffffff';
+let fillMode = 'sample';
+let shapeCounter = 0;
+let loadedImages = {};
+
+// View transform (CSS-based pan/zoom)
+let viewScale = 1;
+let viewPanX = 0;
+let viewPanY = 0;
+
+// Interaction
+let mode = 'idle'; // 'idle'|'drawing'|'dragging'|'resizing'|'brushing'|'panning'
+let drawStart = { x: 0, y: 0 };
+let dragOffset = { x: 0, y: 0 };
+let pendingShape = null;
+let resizeHandle = null;
+let resizeOrigin = { x: 0, y: 0 };
+let resizeInitShape = null;
+let brushWidth = 20;
+let brushPoints = [];        // raw points during brush stroke
+
+// Pen tool state
+let penAnchors = [];         // [{x, y, cpIn:[dx,dy], cpOut:[dx,dy]}] absolute coords
+let penMousePos = null;      // current mouse pos for preview ghost
+let penDragStart = null;     // position where mousedown happened (for handle drag)
+let penIsDown = false;       // mouse button held while placing anchor
+let panStart = { x: 0, y: 0 }; // for middle-mouse/space panning
+let spaceDown = false;
+
+const HANDLE_R = 7;
+
+// ─── UNDO / REDO ──────────────────────────────────────────
+let undoStack = [];
+let redoStack = [];
+
+function pushUndo() {
+  undoStack.push(JSON.stringify(shapes));
+  if (undoStack.length > 50) undoStack.shift();
+  redoStack = [];
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(shapes));
+  shapes = JSON.parse(undoStack.pop());
+  selectedId = null;
+  updateShapeList(); updateRightPanel(); render();
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(shapes));
+  shapes = JSON.parse(redoStack.pop());
+  selectedId = null;
+  updateShapeList(); updateRightPanel(); render();
+}
+
+// ─── VIEW TRANSFORM ───────────────────────────────────────
+function applyViewTransform() {
+  canvas.style.transform = `translate(${viewPanX}px, ${viewPanY}px) scale(${viewScale})`;
+  document.getElementById('zoom-label').textContent = Math.round(viewScale * 100) + '%';
+}
+
+function changeZoom(factor) {
+  viewScale = Math.max(0.1, Math.min(8, viewScale * factor));
+  applyViewTransform();
+}
+
+function resetZoom() {
+  viewScale = 1; viewPanX = 0; viewPanY = 0;
+  applyViewTransform();
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+function initCanvas(w = 600, h = 600) {
+  canvas.width = w;
+  canvas.height = h;
+  offCanvas.width = w;
+  offCanvas.height = h;
+  render();
+}
+
+// ─── CANVAS COORDINATES ───────────────────────────────────
+// getBoundingClientRect() already accounts for CSS transform,
+// so this function works correctly regardless of zoom/pan level.
+function canvasPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top)  * (canvas.height / rect.height)
+  };
+}
+
+// ─── RENDER ───────────────────────────────────────────────
+function render() {
+  fillMode === 'clip' ? renderClip() : renderSample();
+  if (pendingShape && (mode === 'drawing' || mode === 'brushing')) drawPendingOutline(ctx, pendingShape);
+  if (mode === 'penning') drawPenPreview(ctx);
+  if (selectedId !== null) {
+    const s = shapes.find(sh => sh.id === selectedId);
+    if (s) drawSelectionUI(ctx, s);
+  }
+}
+
+// ─── RENDER SAMPLE (z-order aware) ────────────────────────
+function renderSample() {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, W, H);
+
+  const showEmpty = document.getElementById('show-empty').checked;
+
+  // Draw all hollow dots first (these are always behind everything)
+  if (showEmpty) {
+    ctx.strokeStyle = dotBorderColor;
+    ctx.lineWidth = dotBorderWidth;
+    for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing)
+      for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing)
+        strokeDot(ctx, gx, gy, dotRadius);
+  }
+
+  // Process shapes in z-order, batching non-image shapes together
+  // When an image shape is encountered, flush the accumulated batch first
+  let batchShapes = [];
+
+  function flushBatch() {
+    if (!batchShapes.length) return;
+    offCtx.clearRect(0, 0, W, H);
+    batchShapes.forEach(s => drawShapeToCtx(offCtx, s));
+    if (pendingShape && !batchShapes.includes(pendingShape)) {
+      // pendingShape is always non-image
+    }
+    const imgData = offCtx.getImageData(0, 0, W, H).data;
+    for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing) {
+      for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing) {
+        const col = sampleDot(imgData, W, H, gx, gy);
+        if (col) {
+          ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+          fillDot(ctx, gx, gy, dotRadius);
+        }
+      }
+    }
+    batchShapes = [];
+  }
+
+  const allShapes = pendingShape ? [...shapes, pendingShape] : shapes;
+  allShapes.forEach(s => {
+    if (s.type === 'image' && s.imageMode !== 'silhouette') {
+      flushBatch();
+      if (s.imageMode === 'mask' || s.maskMode) drawMaskImage(s);
+      else renderImageDots(s);
+    } else {
+      // silhouette images + all non-image shapes → batch sample
+      batchShapes.push(s);
+    }
+  });
+  flushBatch();
+}
+
+// ─── RENDER CLIP (z-order aware) ──────────────────────────
+function renderClip() {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(0, 0, W, H);
+
+  const showEmpty = document.getElementById('show-empty').checked;
+
+  if (showEmpty) {
+    ctx.strokeStyle = dotBorderColor;
+    ctx.lineWidth = dotBorderWidth;
+    for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing)
+      for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing)
+        strokeDot(ctx, gx, gy, dotRadius);
+  }
+
+  const allShapes = pendingShape ? [...shapes, pendingShape] : shapes;
+  allShapes.forEach(s => {
+    if (s.type === 'image') {
+      if (s.imageMode === 'mask' || s.maskMode) { drawMaskImage(s); return; }
+      if (s.imageMode === 'silhouette') {
+        // silhouette: same offscreen-sampling approach as brush
+        const tmp = document.createElement('canvas');
+        tmp.width = W; tmp.height = H;
+        drawShapeToCtx(tmp.getContext('2d'), s);
+        const data = tmp.getContext('2d').getImageData(0, 0, W, H).data;
+        ctx.save();
+        ctx.globalAlpha = (s.opacity ?? 100) / 100;
+        for (let gy = dotSpacing/2; gy < H; gy += dotSpacing)
+          for (let gx = dotSpacing/2; gx < W; gx += dotSpacing) {
+            const col = sampleDot(data, W, H, gx, gy);
+            if (col) { ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; fillDot(ctx, gx, gy, dotRadius); }
+          }
+        ctx.restore();
+        return;
+      }
+      renderImageDots(s);
+      return;
+    }
+
+    // Brush can't be expressed as a clip path (it's a stroke, not a fill).
+    // Fall back to offscreen sampling so it respects stroke shape correctly.
+    if (s.type === 'brush') {
+      const tmp = document.createElement('canvas');
+      tmp.width = W; tmp.height = H;
+      const tc = tmp.getContext('2d');
+      drawShapeToCtx(tc, s);
+      const data = tc.getImageData(0, 0, W, H).data;
+      ctx.save();
+      ctx.globalAlpha = (s.opacity ?? 100) / 100;
+      for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing)
+        for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing) {
+          const col = sampleDot(data, W, H, gx, gy);
+          if (col) { ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; fillDot(ctx, gx, gy, dotRadius); }
+        }
+      ctx.restore();
+      return;
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    buildShapeClipPath(ctx, s);
+    ctx.clip();
+    ctx.globalAlpha = (s.opacity ?? 100) / 100;
+    ctx.fillStyle = s.color;
+
+    for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing)
+      for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing)
+        fillDot(ctx, gx, gy, dotRadius);
+
+    ctx.restore();
+  });
+}
+
+// Build clip path for a shape
+function buildShapeClipPath(c, shape) {
+  c.save();
+  c.translate(shape.x, shape.y);
+  c.rotate((shape.rotation || 0) * Math.PI / 180);
+  switch (shape.type) {
+    case 'circle':  c.arc(0, 0, shape.r, 0, Math.PI * 2); break;
+    case 'ellipse': c.ellipse(0, 0, shape.w / 2, shape.h / 2, 0, 0, Math.PI * 2); break;
+    case 'rect':    c.roundRect(-shape.w/2, -shape.h/2, shape.w, shape.h, shape.radius || 0); break;
+    case 'triangle':
+      c.moveTo(0, -shape.h/2);
+      c.lineTo(shape.w/2, shape.h/2);
+      c.lineTo(-shape.w/2, shape.h/2);
+      c.closePath(); break;
+    case 'blob':    drawBlob(c, 0, 0, shape.r, shape.seed || 0); break;
+    case 'path':    drawPathShape(c, shape, true); break;
+    case 'brush': {
+      // clip mode: use bounding box (stroke can't be a clip path directly)
+      const hw = shapeHW(shape);
+      c.rect(-hw.w, -hw.h, hw.w * 2, hw.h * 2); break;
+    }
+    case 'pen': {
+      const anch = shape.anchors;
+      if (!anch || anch.length < 2) break;
+      c.moveTo(anch[0].x, anch[0].y);
+      for (let i = 1; i < anch.length; i++) {
+        const prev = anch[i-1], curr = anch[i];
+        c.bezierCurveTo(
+          prev.x + prev.cpOut[0], prev.y + prev.cpOut[1],
+          curr.x + curr.cpIn[0],  curr.y + curr.cpIn[1],
+          curr.x, curr.y
+        );
+      }
+      if (shape.closed) {
+        const prev = anch[anch.length-1], first = anch[0];
+        c.bezierCurveTo(
+          prev.x + prev.cpOut[0], prev.y + prev.cpOut[1],
+          first.x + first.cpIn[0], first.y + first.cpIn[1],
+          first.x, first.y
+        );
+        c.closePath();
+      }
+      break;
+    }
+    case 'text': {
+      const hw = shapeHW(shape);
+      c.rect(-hw.w, -hw.h, hw.w * 2, hw.h * 2); break;
+    }
+  }
+  c.restore();
+}
+
+// Render image dots (sampling mode, z-correct)
+function renderImageDots(s) {
+  if (!loadedImages[s.imgId] || s.maskMode) return;
+  const tmp = document.createElement('canvas');
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tc = tmp.getContext('2d');
+  drawShapeToCtx(tc, s);
+  const data = tc.getImageData(0, 0, tmp.width, tmp.height).data;
+
+  ctx.save();
+  if (fillMode === 'clip') {
+    ctx.beginPath();
+    buildShapeClipPath(ctx, s);
+    ctx.clip();
+  }
+  for (let gy = dotSpacing / 2; gy < canvas.height; gy += dotSpacing) {
+    for (let gx = dotSpacing / 2; gx < canvas.width; gx += dotSpacing) {
+      const col = sampleDot(data, canvas.width, canvas.height, gx, gy);
+      if (col) {
+        ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+        fillDot(ctx, gx, gy, dotRadius);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// Draw single mask-mode image (per-dot clip, z-correct)
+function drawMaskImage(s) {
+  if (!loadedImages[s.imgId]) return;
+  const W = canvas.width, H = canvas.height;
+  const img = loadedImages[s.imgId];
+  const opacity = (s.opacity ?? 100) / 100;
+  const rad = (s.rotation || 0) * Math.PI / 180;
+
+  for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing) {
+    for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing) {
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.beginPath();
+      dotPath(ctx, gx, gy, dotRadius);
+      ctx.clip();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(rad);
+      ctx.drawImage(img, -s.w / 2, -s.h / 2, s.w, s.h);
+      ctx.restore();
+    }
+  }
+}
+
+// ─── DOT SAMPLING ─────────────────────────────────────────
+function sampleDot(imgData, W, H, gx, gy) {
+  const x = Math.round(gx), y = Math.round(gy);
+  if (x < 0 || x >= W || y < 0 || y >= H) return null;
+  const idx = (y * W + x) * 4;
+  if (imgData[idx + 3] > 20) return [imgData[idx], imgData[idx + 1], imgData[idx + 2]];
+  return null;
+}
+
+// ─── DOT HELPERS ──────────────────────────────────────────
+function fillDot(c, x, y, r) { c.beginPath(); dotPath(c, x, y, r); c.fill(); }
+function strokeDot(c, x, y, r) { c.beginPath(); dotPath(c, x, y, r); c.stroke(); }
+
+function dotPath(c, x, y, r) {
+  switch (dotShape) {
+    case 'circle':
+      c.arc(x, y, r, 0, Math.PI * 2); break;
+    case 'square':
+      c.rect(x - r, y - r, r * 2, r * 2); break;
+    case 'triangle': {
+      const h = r * 1.7;
+      c.moveTo(x, y - h * 0.6); c.lineTo(x + r, y + h * 0.4); c.lineTo(x - r, y + h * 0.4);
+      c.closePath(); break;
+    }
+    case 'pentagon':
+      for (let i = 0; i < 5; i++) {
+        const a = (i * 2 * Math.PI / 5) - Math.PI / 2;
+        i === 0 ? c.moveTo(x + r*Math.cos(a), y + r*Math.sin(a))
+                : c.lineTo(x + r*Math.cos(a), y + r*Math.sin(a));
+      }
+      c.closePath(); break;
+    case 'diamond':
+      c.moveTo(x, y-r); c.lineTo(x+r, y); c.lineTo(x, y+r); c.lineTo(x-r, y);
+      c.closePath(); break;
+    case 'heart': {
+      // Taller, rounder heart
+      c.moveTo(x, y + r);
+      c.bezierCurveTo(x - r*2.2, y + r*0.3, x - r*2.2, y - r*1.4, x, y - r*0.2);
+      c.bezierCurveTo(x + r*2.2, y - r*1.4, x + r*2.2, y + r*0.3, x, y + r);
+      break;
+    }
+    case 'star': {
+      const inner = r * 0.42;
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI / 5) - Math.PI / 2;
+        const rad = i % 2 === 0 ? r : inner;
+        i === 0 ? c.moveTo(x + Math.cos(a)*rad, y + Math.sin(a)*rad)
+                : c.lineTo(x + Math.cos(a)*rad, y + Math.sin(a)*rad);
+      }
+      c.closePath();
+      break;
+    }
+    case 'cross': {
+      const arm = r * 0.42;
+      c.moveTo(x - arm, y - r);   c.lineTo(x + arm, y - r);
+      c.lineTo(x + arm, y - arm); c.lineTo(x + r,   y - arm);
+      c.lineTo(x + r,   y + arm); c.lineTo(x + arm, y + arm);
+      c.lineTo(x + arm, y + r);   c.lineTo(x - arm, y + r);
+      c.lineTo(x - arm, y + arm); c.lineTo(x - r,   y + arm);
+      c.lineTo(x - r,   y - arm); c.lineTo(x - arm, y - arm);
+      c.closePath();
+      break;
+    }
+    case 'rounded': {
+      const rad = r * 0.35;
+      c.roundRect(x - r, y - r, r * 2, r * 2, rad);
+      break;
+    }
+    case 'xmark': {
+      // X shape: two thick diagonal strokes as a filled polygon
+      const arm = r * 0.38; // half-width of each stroke
+      // Top-left → bottom-right stroke
+      c.moveTo(x - r,      y - r + arm);
+      c.lineTo(x - r + arm, y - r);
+      c.lineTo(x,           y - arm);
+      c.lineTo(x + r - arm, y - r);
+      c.lineTo(x + r,      y - r + arm);
+      c.lineTo(x + arm,    y);
+      c.lineTo(x + r,      y + r - arm);
+      c.lineTo(x + r - arm, y + r);
+      c.lineTo(x,           y + arm);
+      c.lineTo(x - r + arm, y + r);
+      c.lineTo(x - r,      y + r - arm);
+      c.lineTo(x - arm,    y);
+      c.closePath();
+      break;
+    }
+  }
+}
+
+// ─── SHAPE DRAWING ────────────────────────────────────────
+function drawShapeToCtx(c, shape) {
+  // Silhouette mode: render image as solid-color alpha mask on a fresh temp canvas,
+  // then composite onto c at canvas coords (avoids transform conflicts).
+  if (shape.type === 'image' && shape.imageMode === 'silhouette' && loadedImages[shape.imgId]) {
+    const img = loadedImages[shape.imgId];
+    const W = c.canvas.width, H = c.canvas.height;
+    const tmp = document.createElement('canvas');
+    tmp.width = W; tmp.height = H;
+    const tc = tmp.getContext('2d');
+    tc.translate(shape.x, shape.y);
+    tc.rotate((shape.rotation || 0) * Math.PI / 180);
+    tc.drawImage(img, -shape.w / 2, -shape.h / 2, shape.w, shape.h);
+    // Paint solid color wherever the image has pixels (source-in)
+    tc.globalCompositeOperation = 'source-in';
+    tc.fillStyle = shape.silhouetteColor || '#000000';
+    tc.fillRect(-shape.w, -shape.h, shape.w * 2, shape.h * 2);
+    c.save();
+    c.globalAlpha = (shape.opacity ?? 100) / 100;
+    c.drawImage(tmp, 0, 0);
+    c.restore();
+    return;
+  }
+
+  c.save();
+  c.globalAlpha = (shape.opacity ?? 100) / 100;
+  c.translate(shape.x, shape.y);
+  c.rotate((shape.rotation || 0) * Math.PI / 180);
+
+  if (shape.type === 'image' && loadedImages[shape.imgId]) {
+    c.drawImage(loadedImages[shape.imgId], -shape.w/2, -shape.h/2, shape.w, shape.h);
+    c.restore(); return;
+  }
+
+  c.fillStyle = shape.color;
+  switch (shape.type) {
+    case 'circle':
+      c.beginPath(); c.arc(0, 0, shape.r, 0, Math.PI * 2); c.fill(); break;
+    case 'ellipse':
+      c.beginPath(); c.ellipse(0, 0, shape.w/2, shape.h/2, 0, 0, Math.PI * 2); c.fill(); break;
+    case 'rect':
+      c.beginPath(); c.roundRect(-shape.w/2, -shape.h/2, shape.w, shape.h, shape.radius||0); c.fill(); break;
+    case 'triangle':
+      c.beginPath();
+      c.moveTo(0, -shape.h/2);
+      c.lineTo(shape.w/2, shape.h/2);
+      c.lineTo(-shape.w/2, shape.h/2);
+      c.closePath(); c.fill(); break;
+    case 'blob':
+      drawBlob(c, 0, 0, shape.r, shape.seed||0); c.fill(); break;
+    case 'path':
+      drawPathShape(c, shape, false); c.fill(); break;
+    case 'brush': {
+      const pts = shape.points;
+      if (!pts || pts.length < 2) break;
+      c.strokeStyle = shape.color;
+      c.lineWidth = shape.strokeWidth || 20;
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.beginPath();
+      c.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+      c.stroke();
+      break;
+    }
+    case 'pen': {
+      const anch = shape.anchors;
+      if (!anch || anch.length < 2) break;
+      c.beginPath();
+      c.moveTo(anch[0].x, anch[0].y);
+      for (let i = 1; i < anch.length; i++) {
+        const prev = anch[i-1], curr = anch[i];
+        c.bezierCurveTo(
+          prev.x + prev.cpOut[0], prev.y + prev.cpOut[1],
+          curr.x + curr.cpIn[0],  curr.y + curr.cpIn[1],
+          curr.x, curr.y
+        );
+      }
+      if (shape.closed) {
+        const prev = anch[anch.length-1], first = anch[0];
+        c.bezierCurveTo(
+          prev.x + prev.cpOut[0], prev.y + prev.cpOut[1],
+          first.x + first.cpIn[0], first.y + first.cpIn[1],
+          first.x, first.y
+        );
+        c.closePath();
+      }
+      c.fill();
+      break;
+    }
+    case 'text': {
+      const ff = shape.fontFamily || 'Bebas Neue';
+      const fs = shape.fontSize || 48;
+      c.font = `${fs}px "${ff}"`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.strokeStyle = shape.color;
+      c.lineWidth = dotRadius;
+      c.lineJoin = 'round';
+      c.strokeText(shape.content || '', 0, 0);
+      c.fillText(shape.content || '', 0, 0);
+      break;
+    }
+  }
+  c.restore();
+}
+
+// Draw path shape (points are relative to shape.x, shape.y)
+function drawPathShape(c, shape, pathOnly) {
+  const pts = shape.points;
+  if (!pts || pts.length < 2) return;
+  c.beginPath();
+  c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath();
+  if (!pathOnly) c.fill();
+}
+
+function drawPendingOutline(c, shape) {
+  if (shape.type === 'brush') {
+    // Show live brush stroke at actual width
+    const pts = shape.points;
+    if (!pts || pts.length < 2) return;
+    c.save();
+    c.strokeStyle = shape.color + 'cc';
+    c.lineWidth = shape.strokeWidth || 20;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(shape.x + pts[0][0], shape.y + pts[0][1]);
+    for (let i = 1; i < pts.length; i++) c.lineTo(shape.x + pts[i][0], shape.y + pts[i][1]);
+    c.stroke();
+    c.restore();
+    return;
+  }
+  c.save();
+  c.strokeStyle = '#f5d80088';
+  c.lineWidth = 1;
+  c.setLineDash([4, 4]);
+  c.translate(shape.x, shape.y);
+  c.rotate((shape.rotation || 0) * Math.PI / 180);
+  const hw = shapeHW(shape);
+  c.strokeRect(-hw.w, -hw.h, hw.w * 2, hw.h * 2);
+  c.setLineDash([]);
+  c.restore();
+}
+
+// ─── SELECTION UI & HANDLES ───────────────────────────────
+function getHandles(s) {
+  const hw = shapeHW(s);
+  const rad = (s.rotation || 0) * Math.PI / 180;
+  const corners = [
+    { name: 'nw', lx: -hw.w, ly: -hw.h },
+    { name: 'ne', lx:  hw.w, ly: -hw.h },
+    { name: 'se', lx:  hw.w, ly:  hw.h },
+    { name: 'sw', lx: -hw.w, ly:  hw.h },
+  ];
+  return corners.map(({ name, lx, ly }) => ({
+    name,
+    x: s.x + lx * Math.cos(rad) - ly * Math.sin(rad),
+    y: s.y + lx * Math.sin(rad) + ly * Math.cos(rad)
+  }));
+}
+
+function drawSelectionUI(c, s) {
+  const hw = shapeHW(s);
+  c.save();
+  c.translate(s.x, s.y);
+  c.rotate((s.rotation || 0) * Math.PI / 180);
+  c.strokeStyle = '#f5d800';
+  c.lineWidth = 1.5;
+  c.setLineDash([4, 4]);
+  c.strokeRect(-hw.w - 4, -hw.h - 4, (hw.w + 4) * 2, (hw.h + 4) * 2);
+  c.setLineDash([]);
+  c.restore();
+
+  getHandles(s).forEach(h => {
+    c.beginPath();
+    c.arc(h.x, h.y, HANDLE_R, 0, Math.PI * 2);
+    c.fillStyle = '#f5d800';
+    c.fill();
+    c.strokeStyle = '#0f0f0f';
+    c.lineWidth = 1.5;
+    c.stroke();
+  });
+}
+
+function shapeHW(s) {
+  if (s.type === 'circle' || s.type === 'blob') return { w: s.r, h: s.r };
+  if (s.type === 'text') {
+    offCtx.font = `${s.fontSize || 48}px "${s.fontFamily || 'Bebas Neue'}"`;
+    const m = offCtx.measureText(s.content || '');
+    return { w: m.width / 2, h: (s.fontSize || 48) * 0.65 };
+  }
+  if (s.type === 'path') {
+    const pts = s.points || [];
+    if (!pts.length) return { w: 10, h: 10 };
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(([px, py]) => {
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+      minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+    });
+    return { w: (maxX - minX) / 2, h: (maxY - minY) / 2 };
+  }
+  if (s.type === 'brush') {
+    const pts = s.points || [];
+    const pad = (s.strokeWidth || 20) / 2;
+    if (!pts.length) return { w: pad, h: pad };
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(([px, py]) => {
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+      minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+    });
+    return { w: (maxX - minX) / 2 + pad, h: (maxY - minY) / 2 + pad };
+  }
+  if (s.type === 'pen') {
+    const anch = s.anchors || [];
+    if (!anch.length) return { w: 10, h: 10 };
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    anch.forEach(a => {
+      minX = Math.min(minX, a.x); maxX = Math.max(maxX, a.x);
+      minY = Math.min(minY, a.y); maxY = Math.max(maxY, a.y);
+    });
+    return { w: (maxX - minX) / 2 + 6, h: (maxY - minY) / 2 + 6 };
+  }
+  return { w: s.w / 2, h: s.h / 2 };
+}
+
+function getHandleAt(pos) {
+  if (selectedId === null) return null;
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (!s) return null;
+  for (const h of getHandles(s)) {
+    if (Math.hypot(pos.x - h.x, pos.y - h.y) <= HANDLE_R + 3) return h.name;
+  }
+  return null;
+}
+
+// ─── BLOB ─────────────────────────────────────────────────
+function drawBlob(c, cx, cy, r, seed) {
+  const pts = 8;
+  const rng = mulberry32(seed);
+  c.beginPath();
+  const ps = [];
+  for (let i = 0; i < pts; i++) {
+    const angle = (i / pts) * Math.PI * 2;
+    const noise = 0.55 + rng() * 0.9;
+    ps.push({ x: cx + Math.cos(angle)*r*noise, y: cy + Math.sin(angle)*r*noise });
+  }
+  c.moveTo(ps[0].x, ps[0].y);
+  for (let i = 0; i < pts; i++) {
+    const curr = ps[i], next = ps[(i+1) % pts];
+    c.quadraticCurveTo(curr.x, curr.y, (curr.x+next.x)/2, (curr.y+next.y)/2);
+  }
+  c.closePath();
+}
+
+function mulberry32(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ─── BRUSH PATH SIMPLIFICATION ────────────────────────────
+function simplifyPath(pts, tolerance = 3) {
+  if (pts.length <= 2) return pts;
+  const result = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const dx = pts[i][0] - result[result.length-1][0];
+    const dy = pts[i][1] - result[result.length-1][1];
+    if (Math.hypot(dx, dy) >= tolerance) result.push(pts[i]);
+  }
+  result.push(pts[pts.length-1]);
+  return result;
+}
+
+// ─── PEN TOOL: FINALIZE & PREVIEW ────────────────────────
+function finalizePen(closed) {
+  if (penAnchors.length < 2) {
+    penAnchors = []; penMousePos = null; penIsDown = false;
+    mode = 'idle'; render(); return;
+  }
+  pushUndo();
+  // Center anchors around bbox center so selection box aligns correctly
+  const xs = penAnchors.map(a => a.x), ys = penAnchors.map(a => a.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const anchRel = penAnchors.map(a => ({
+    x: a.x - cx, y: a.y - cy,
+    cpIn:  [a.cpIn[0],  a.cpIn[1]],
+    cpOut: [a.cpOut[0], a.cpOut[1]]
+  }));
+  const shape = {
+    id: ++shapeCounter, type: 'pen',
+    x: cx, y: cy,
+    anchors: anchRel, closed,
+    color: document.getElementById('shape-color').value,
+    rotation: 0, opacity: 100
+  };
+  shapes.push(shape);
+  selectedId = shape.id;
+  penAnchors = []; penMousePos = null; penIsDown = false; penDragStart = null;
+  mode = 'idle';
+  updateShapeList(); updateRightPanel(); render();
+}
+
+function drawPenPreview(c) {
+  if (!penAnchors.length) return;
+  c.save();
+
+  // Draw completed segments
+  if (penAnchors.length >= 2) {
+    c.strokeStyle = '#f5d800cc';
+    c.lineWidth = 1.5;
+    c.setLineDash([]);
+    c.beginPath();
+    c.moveTo(penAnchors[0].x, penAnchors[0].y);
+    for (let i = 1; i < penAnchors.length; i++) {
+      const prev = penAnchors[i-1], curr = penAnchors[i];
+      c.bezierCurveTo(
+        prev.x + prev.cpOut[0], prev.y + prev.cpOut[1],
+        curr.x + curr.cpIn[0],  curr.y + curr.cpIn[1],
+        curr.x, curr.y
+      );
+    }
+    c.stroke();
+  }
+
+  // Ghost line: last anchor → current mouse
+  if (penMousePos && !penIsDown) {
+    const last = penAnchors[penAnchors.length - 1];
+    c.strokeStyle = '#f5d80066';
+    c.lineWidth = 1;
+    c.setLineDash([4, 4]);
+    c.beginPath();
+    c.moveTo(last.x, last.y);
+    c.bezierCurveTo(
+      last.x + last.cpOut[0], last.y + last.cpOut[1],
+      penMousePos.x, penMousePos.y,
+      penMousePos.x, penMousePos.y
+    );
+    c.stroke();
+    c.setLineDash([]);
+  }
+
+  // Handle drag preview (while mouse held)
+  if (penIsDown && penDragStart && penMousePos) {
+    const dx = penMousePos.x - penDragStart.x;
+    const dy = penMousePos.y - penDragStart.y;
+    c.strokeStyle = '#3ebf2faa';
+    c.lineWidth = 1;
+    c.setLineDash([]);
+    c.beginPath();
+    c.moveTo(penDragStart.x - dx, penDragStart.y - dy);
+    c.lineTo(penDragStart.x + dx, penDragStart.y + dy);
+    c.stroke();
+    [[dx, dy], [-dx, -dy]].forEach(([hx, hy]) => {
+      c.fillStyle = '#3ebf2f';
+      c.beginPath(); c.arc(penDragStart.x + hx, penDragStart.y + hy, 4, 0, Math.PI * 2); c.fill();
+    });
+  }
+
+  // Draw anchor points
+  penAnchors.forEach((a, i) => {
+    const isFirst = i === 0;
+    const nearClose = isFirst && penMousePos && penAnchors.length >= 2 &&
+      Math.hypot(penMousePos.x - a.x, penMousePos.y - a.y) < 14;
+    c.fillStyle = nearClose ? '#ff4713' : (isFirst ? '#f5d800' : '#fff');
+    c.strokeStyle = '#0f0f0f';
+    c.lineWidth = 1.5;
+    c.setLineDash([]);
+    c.beginPath();
+    c.arc(a.x, a.y, isFirst ? 6 : 4, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+  });
+
+  c.restore();
+}
+
+// ─── HIT TEST ─────────────────────────────────────────────
+function hitTest(pos) {
+  for (let i = shapes.length - 1; i >= 0; i--) {
+    const s = shapes[i];
+    const dx = pos.x - s.x, dy = pos.y - s.y;
+    const rad = (-(s.rotation || 0)) * Math.PI / 180;
+    const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+    const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
+
+    if (s.type === 'circle' || s.type === 'blob') {
+      if (Math.hypot(rx, ry) <= s.r) return s;
+    } else if (s.type === 'text') {
+      const hw = shapeHW(s);
+      if (Math.abs(rx) <= hw.w + 6 && Math.abs(ry) <= hw.h + 6) return s;
+    } else if (s.type === 'path' || s.type === 'brush' || s.type === 'pen') {
+      const hw = shapeHW(s);
+      if (Math.abs(rx) <= hw.w + 6 && Math.abs(ry) <= hw.h + 6) return s;
+    } else {
+      if (Math.abs(rx) <= s.w/2 && Math.abs(ry) <= s.h/2) return s;
+    }
+  }
+  return null;
+}
+
+// ─── MOUSE INTERACTION ────────────────────────────────────
+const canvasWrap = document.getElementById('canvas-wrap');
+
+canvasWrap.addEventListener('mousedown', e => {
+  // Middle mouse → pan
+  if (e.button === 1 || (e.button === 0 && spaceDown)) {
+    e.preventDefault();
+    mode = 'panning';
+    panStart = { x: e.clientX - viewPanX, y: e.clientY - viewPanY };
+    canvasWrap.style.cursor = 'grabbing';
+    return;
+  }
+  if (e.button !== 0) return;
+});
+
+canvas.addEventListener('mousedown', e => {
+  if (e.button === 1 || (e.button === 0 && spaceDown)) return; // handled above
+  if (e.button !== 0) return;
+
+  const pos = canvasPos(e);
+
+  // TEXT TOOL
+  if (activeTool === 'text') {
+    const hit = hitTest(pos);
+    if (hit && hit.type === 'text') {
+      selectedId = hit.id; textTargetId = hit.id;
+      updateRightPanel(); render();
+      openTextEditor(hit.x, hit.y, hit);
+    } else {
+      selectedId = null;
+      window._pendingTextPos = pos;
+      openTextEditor(pos.x, pos.y, null);
+    }
+    return;
+  }
+
+  // BRUSH TOOL
+  if (activeTool === 'brush') {
+    pushUndo();
+    mode = 'brushing';
+    brushPoints = [[0, 0]];
+    pendingShape = {
+      id: -1, type: 'brush',
+      x: pos.x, y: pos.y,
+      points: [[0, 0]],
+      strokeWidth: brushWidth,
+      color: document.getElementById('shape-color').value,
+      rotation: 0, opacity: 100
+    };
+    return;
+  }
+
+  // PEN TOOL
+  if (activeTool === 'pen') {
+    if (mode !== 'penning') {
+      mode = 'penning';
+      penAnchors = [];
+    }
+    // Check if clicking near first anchor → close path
+    if (penAnchors.length >= 2) {
+      const first = penAnchors[0];
+      if (Math.hypot(pos.x - first.x, pos.y - first.y) < 14) {
+        finalizePen(true);
+        return;
+      }
+    }
+    penDragStart = pos;
+    penIsDown = true;
+    return;
+  }
+
+  // RESIZE HANDLES (all tools that support selection)
+  const hName = getHandleAt(pos);
+  if (hName && selectedId !== null) {
+    const s = shapes.find(sh => sh.id === selectedId);
+    mode = 'resizing';
+    resizeHandle = hName;
+    resizeOrigin = pos;
+    resizeInitShape = JSON.parse(JSON.stringify(s));
+    canvas.style.cursor = 'nwse-resize';
+    return;
+  }
+
+  // HIT TEST → drag or deselect
+  const hit = hitTest(pos);
+  if (hit) {
+    if (selectedId !== hit.id) pushUndo();
+    selectedId = hit.id;
+    mode = 'dragging';
+    dragOffset = { x: pos.x - hit.x, y: pos.y - hit.y };
+    canvas.style.cursor = 'move';
+    updateRightPanel(); render();
+    return;
+  }
+
+  // SELECT TOOL: clicking empty deselects, doesn't draw
+  if (activeTool === 'select') {
+    selectedId = null;
+    updateRightPanel(); render();
+    return;
+  }
+
+  // DRAW NEW SHAPE
+  pushUndo();
+  selectedId = null;
+  mode = 'drawing';
+  drawStart = pos;
+  pendingShape = createShape(activeTool, pos.x, pos.y);
+  updateRightPanel(); render();
+});
+
+canvasWrap.addEventListener('mousemove', e => {
+  // Panning
+  if (mode === 'panning') {
+    viewPanX = e.clientX - panStart.x;
+    viewPanY = e.clientY - panStart.y;
+    applyViewTransform();
+    return;
+  }
+
+  if (!canvas.contains(e.target) && mode === 'idle') return;
+  const pos = canvasPos(e);
+
+  if (mode === 'penning') {
+    penMousePos = pos;
+    render();
+    return;
+  }
+
+  if (mode === 'brushing' && pendingShape) {
+    const rx = pos.x - pendingShape.x;
+    const ry = pos.y - pendingShape.y;
+    brushPoints.push([rx, ry]);
+    pendingShape.points = brushPoints;
+    render();
+    return;
+  }
+
+  if (mode === 'dragging' && selectedId !== null) {
+    const s = shapes.find(sh => sh.id === selectedId);
+    if (s) {
+      if (s.type === 'path') {
+        // For path: move all points by delta
+        const newX = pos.x - dragOffset.x;
+        const newY = pos.y - dragOffset.y;
+        s.x = newX; s.y = newY;
+      } else {
+        s.x = pos.x - dragOffset.x;
+        s.y = pos.y - dragOffset.y;
+      }
+      render();
+    }
+    return;
+  }
+
+  if (mode === 'resizing' && selectedId !== null && resizeInitShape) {
+    const s = shapes.find(sh => sh.id === selectedId);
+    if (!s) return;
+    const dx = pos.x - resizeOrigin.x, dy = pos.y - resizeOrigin.y;
+    const rad = (resizeInitShape.rotation || 0) * Math.PI / 180;
+    const local = (v, a) => v.x * Math.cos(a) + v.y * Math.sin(a);
+    const ldx = local({ x: dx, y: dy }, rad);
+    const ldy = local({ x: dx, y: dy }, rad + Math.PI/2);
+
+    if (s.type === 'circle' || s.type === 'blob') {
+      const sign = (resizeHandle === 'ne' || resizeHandle === 'se') ? 1 : -1;
+      s.r = Math.max(8, resizeInitShape.r + sign * ldx);
+    } else if (s.type === 'text') {
+      const sign = (resizeHandle === 'ne' || resizeHandle === 'se') ? 1 : -1;
+      s.fontSize = Math.max(8, resizeInitShape.fontSize + sign * ldx * 0.5);
+    } else if (s.type !== 'path' && s.type !== 'brush' && s.type !== 'pen') {
+      const signX = (resizeHandle === 'ne' || resizeHandle === 'se') ? 1 : -1;
+      const signY = (resizeHandle === 'se' || resizeHandle === 'sw') ? 1 : -1;
+      s.w = Math.max(16, resizeInitShape.w + signX * ldx * 2);
+      s.h = e.shiftKey ? s.w * (resizeInitShape.h / resizeInitShape.w)
+                       : Math.max(16, resizeInitShape.h + signY * ldy * 2);
+    }
+    render();
+    return;
+  }
+
+  if (mode === 'drawing' && pendingShape) {
+    const dx = pos.x - drawStart.x, dy = pos.y - drawStart.y;
+    pendingShape.x = drawStart.x + dx / 2;
+    pendingShape.y = drawStart.y + dy / 2;
+    if (pendingShape.type === 'circle' || pendingShape.type === 'blob') {
+      pendingShape.r = Math.max(4, Math.hypot(dx, dy) / 2);
+    } else {
+      pendingShape.w = Math.max(8, Math.abs(dx));
+      pendingShape.h = e.shiftKey ? Math.max(8, Math.abs(dx)) : Math.max(8, Math.abs(dy));
+    }
+    render();
+    return;
+  }
+
+  // Cursor hints
+  if (mode === 'idle') {
+    if (spaceDown) { canvasWrap.style.cursor = 'grab'; return; }
+    const h = getHandleAt(pos);
+    if (h) canvas.style.cursor = 'nwse-resize';
+    else if (hitTest(pos)) canvas.style.cursor = 'move';
+    else canvas.style.cursor = activeTool === 'text' ? 'text' : activeTool === 'select' ? 'default' : 'crosshair';
+  }
+});
+
+canvasWrap.addEventListener('mouseup', e => {
+  if (mode === 'panning') {
+    mode = 'idle';
+    canvasWrap.style.cursor = spaceDown ? 'grab' : '';
+    return;
+  }
+
+  if (mode === 'penning' && penIsDown && penDragStart) {
+    const pos = canvasPos(e);
+    const dx = pos.x - penDragStart.x;
+    const dy = pos.y - penDragStart.y;
+    penAnchors.push({
+      x: penDragStart.x, y: penDragStart.y,
+      cpIn:  [-dx, -dy],
+      cpOut: [ dx,  dy]
+    });
+    penIsDown = false;
+    penDragStart = null;
+    render();
+    return;
+  }
+
+  if (mode === 'brushing' && pendingShape) {
+    const simplified = simplifyPath(brushPoints, 3);
+    if (simplified.length >= 2) {
+      const shape = { ...pendingShape, id: ++shapeCounter, points: simplified };
+      shapes.push(shape);
+      selectedId = shape.id;
+      updateShapeList(); updateRightPanel();
+    } else {
+      undoStack.pop();
+    }
+    brushPoints = [];
+    pendingShape = null;
+    mode = 'idle';
+    render();
+    return;
+  }
+
+  if (mode === 'drawing' && pendingShape) {
+    const big = (pendingShape.type === 'circle' || pendingShape.type === 'blob')
+      ? pendingShape.r > 5
+      : pendingShape.w > 8 || pendingShape.h > 8;
+    if (big) {
+      shapes.push(pendingShape);
+      selectedId = pendingShape.id;
+      updateShapeList(); updateRightPanel();
+    } else {
+      undoStack.pop(); // cancel undo if shape was too small
+    }
+    pendingShape = null;
+  }
+
+  mode = 'idle';
+  resizeInitShape = null;
+  canvas.style.cursor = activeTool === 'select' ? 'default' : 'crosshair';
+  document.getElementById('drag-hint').style.opacity = '0';
+  render();
+});
+
+canvas.addEventListener('dblclick', e => {
+  if (mode === 'penning') {
+    // Remove last anchor (double-click added a duplicate from the second click)
+    if (penAnchors.length > 1) penAnchors.pop();
+    finalizePen(false);
+  }
+});
+
+canvasWrap.addEventListener('mouseleave', () => {
+  if (mode === 'brushing' && pendingShape) {
+    const simplified = simplifyPath(brushPoints, 3);
+    if (simplified.length >= 3) {
+      const shape = { ...pendingShape, id: ++shapeCounter, points: simplified };
+      shapes.push(shape);
+      selectedId = shape.id;
+      updateShapeList(); updateRightPanel();
+    }
+    brushPoints = []; pendingShape = null;
+  }
+  if (mode === 'drawing' && pendingShape) {
+    shapes.push(pendingShape);
+    selectedId = pendingShape.id;
+    pendingShape = null;
+    updateShapeList(); updateRightPanel();
+  }
+  if (mode !== 'panning') mode = 'idle';
+  render();
+});
+
+// ─── SCROLL: zoom canvas (or resize selected shape if a draw-tool shape selected) ───
+canvasWrap.addEventListener('wheel', e => {
+  e.preventDefault();
+
+  const isShapeSelected = selectedId !== null;
+  const isDrawTool = !['select', 'brush', 'text'].includes(activeTool);
+
+  // Resize selected shape only when a draw tool is active + something is selected
+  if (isShapeSelected && isDrawTool) {
+    const s = shapes.find(sh => sh.id === selectedId);
+    if (!s) return;
+    const delta = e.deltaY > 0 ? -5 : 5;
+    if (s.type === 'circle' || s.type === 'blob') {
+      s.r = Math.max(8, s.r + delta);
+    } else if (s.type === 'text') {
+      s.fontSize = Math.max(8, (s.fontSize || 48) + delta);
+      document.getElementById('sel-fontsize').value = s.fontSize;
+      document.getElementById('sel-fontsize-val').textContent = Math.round(s.fontSize);
+    } else {
+      const ratio = s.h / s.w;
+      s.w = Math.max(16, s.w + delta);
+      s.h = e.shiftKey ? s.h : Math.max(16, s.w * ratio);
+    }
+    updateRightPanel(); render();
+    return;
+  }
+
+  // Otherwise: zoom canvas around mouse position
+  const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
+  const wrapRect = canvasWrap.getBoundingClientRect();
+  const mx = e.clientX - wrapRect.left - wrapRect.width / 2;
+  const my = e.clientY - wrapRect.top  - wrapRect.height / 2;
+  const newScale = Math.max(0.1, Math.min(8, viewScale * zoomFactor));
+  const scaleDiff = newScale / viewScale;
+  viewPanX = mx + (viewPanX - mx) * scaleDiff;
+  viewPanY = my + (viewPanY - my) * scaleDiff;
+  viewScale = newScale;
+  applyViewTransform();
+}, { passive: false });
+
+// ─── SHAPE CREATION ───────────────────────────────────────
+function createShape(type, x, y) {
+  const color = document.getElementById('shape-color').value;
+  const base = { id: ++shapeCounter, x, y, color, rotation: 0, opacity: 100 };
+  switch (type) {
+    case 'ellipse': return { ...base, type: 'ellipse', w: 8, h: 8 };
+    case 'rect':    return { ...base, type: 'rect', w: 8, h: 8, radius: 0 };
+    case 'triangle':return { ...base, type: 'triangle', w: 8, h: 8 };
+    case 'blob':    return { ...base, type: 'blob', r: 4, seed: Math.random() * 999 | 0 };
+    default:        return { ...base, type: 'ellipse', w: 8, h: 8 };
+  }
+}
+
+// ─── TEXT TOOL ────────────────────────────────────────────
+let textEditing = false;
+let textTargetId = null;
+
+function openTextEditor(canvasX, canvasY, existingShape) {
+  textEditing = true;
+  const editor = document.getElementById('text-editor');
+  const input = document.getElementById('text-input');
+  const canvasRect = canvas.getBoundingClientRect();
+  const scaleX = canvasRect.width / canvas.width;
+  const scaleY = canvasRect.height / canvas.height;
+
+  const s = existingShape;
+  const fs = s ? s.fontSize : 48;
+  const ff = s ? s.fontFamily : 'Bebas Neue';
+  const color = s ? s.color : document.getElementById('shape-color').value;
+
+  input.style.fontFamily = `'${ff}', sans-serif`;
+  input.style.fontSize   = Math.round(fs * scaleY) + 'px';
+  input.style.color      = color;
+  input.value = s ? s.content : '';
+
+  editor.style.left    = Math.round(canvasRect.left + canvasX * scaleX) + 'px';
+  editor.style.top     = Math.round(canvasRect.top  + canvasY * scaleY - fs * scaleY * 0.85) + 'px';
+  editor.style.display = 'block';
+
+  resizeTextInput();
+  input.focus();
+}
+
+function resizeTextInput() {
+  const input = document.getElementById('text-input');
+  const tmp = document.createElement('span');
+  tmp.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font-size:${input.style.fontSize};font-family:${input.style.fontFamily};letter-spacing:0.05em;`;
+  tmp.textContent = input.value || 'A';
+  document.body.appendChild(tmp);
+  input.style.width = Math.max(60, tmp.offsetWidth + 20) + 'px';
+  document.body.removeChild(tmp);
+}
+
+function confirmTextInput() {
+  const input = document.getElementById('text-input');
+  const text = input.value.trim();
+  document.getElementById('text-editor').style.display = 'none';
+  textEditing = false;
+
+  if (!text) { textTargetId = null; return; }
+
+  if (textTargetId !== null) {
+    const s = shapes.find(sh => sh.id === textTargetId);
+    if (s) { s.content = text; render(); }
+    textTargetId = null;
+  } else {
+    const pos = window._pendingTextPos || { x: canvas.width/2, y: canvas.height/2 };
+    const color = document.getElementById('shape-color').value;
+    const shape = {
+      id: ++shapeCounter, type: 'text',
+      content: text, fontFamily: 'Bebas Neue', fontSize: 48,
+      x: pos.x, y: pos.y, color, rotation: 0, opacity: 100
+    };
+    shapes.push(shape);
+    selectedId = shape.id;
+    updateShapeList(); updateRightPanel();
+  }
+  render();
+}
+
+function editTextContent() {
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (!s || s.type !== 'text') return;
+  textTargetId = s.id;
+  openTextEditor(s.x, s.y, s);
+}
+
+function updateTextProp(key, val) {
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (!s) return;
+  s[key] = val;
+  if (textEditing && textTargetId === s.id) {
+    const input = document.getElementById('text-input');
+    if (key === 'fontSize') {
+      const rect = canvas.getBoundingClientRect();
+      input.style.fontSize = Math.round(val * rect.height / canvas.height) + 'px';
+    }
+    if (key === 'fontFamily') input.style.fontFamily = `'${val}', sans-serif`;
+  }
+  render();
+}
+
+// ─── LAYER DRAG & DROP ────────────────────────────────────
+let dragSrcId = null;
+
+function onDragStart(e, id) {
+  dragSrcId = id;
+  e.dataTransfer.effectAllowed = 'move';
+  setTimeout(() => {
+    document.querySelectorAll(`.shape-item[data-id="${id}"]`).forEach(el => el.classList.add('dragging'));
+  }, 0);
+}
+
+function onDragOver(e, id) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.shape-item').forEach(el => el.classList.remove('drag-over-above', 'drag-over-below'));
+  const el = document.querySelector(`.shape-item[data-id="${id}"]`);
+  if (!el) return;
+  const mid = el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+  el.classList.add(e.clientY < mid ? 'drag-over-above' : 'drag-over-below');
+}
+
+function onDrop(e, targetId) {
+  e.preventDefault();
+  if (dragSrcId === null || dragSrcId === targetId) return;
+  pushUndo();
+  const el = document.querySelector(`.shape-item[data-id="${targetId}"]`);
+  const above = el && el.classList.contains('drag-over-above');
+  const srcIdx = shapes.findIndex(s => s.id === dragSrcId);
+  let dstIdx = shapes.findIndex(s => s.id === targetId);
+  if (srcIdx < 0 || dstIdx < 0) return;
+  const [removed] = shapes.splice(srcIdx, 1);
+  dstIdx = shapes.findIndex(s => s.id === targetId);
+  shapes.splice(above ? dstIdx + 1 : dstIdx, 0, removed);
+  dragSrcId = null;
+  document.querySelectorAll('.shape-item').forEach(el2 => el2.classList.remove('dragging', 'drag-over-above', 'drag-over-below'));
+  updateShapeList(); render();
+}
+
+function onDragEnd() {
+  dragSrcId = null;
+  document.querySelectorAll('.shape-item').forEach(el => el.classList.remove('dragging', 'drag-over-above', 'drag-over-below'));
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────
+function setTool(t) {
+  // Cancel pen if switching away mid-path
+  if (activeTool === 'pen' && t !== 'pen' && mode === 'penning') {
+    penAnchors = []; penMousePos = null; penIsDown = false; mode = 'idle';
+  }
+  activeTool = t;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  document.getElementById('brush-width-row').style.display = t === 'brush' ? '' : 'none';
+  document.getElementById('pen-hint-row').style.display = t === 'pen' ? '' : 'none';
+  if (t === 'text') canvas.style.cursor = 'text';
+  else if (t === 'select') canvas.style.cursor = 'default';
+  else canvas.style.cursor = 'crosshair';
+}
+
+function setDotShape(ds) {
+  dotShape = ds;
+  document.querySelectorAll('.dot-shape-opt').forEach(b => b.classList.toggle('active', b.dataset.ds === ds));
+  render();
+}
+
+function setBg(color) {
+  bgColor = color;
+  document.getElementById('bg-color').value = color;
+  render();
+}
+
+function setFillMode(m) {
+  fillMode = m;
+  document.getElementById('btn-sample').style.cssText += m === 'sample'
+    ? ';border-color:var(--accent-y);color:var(--accent-y)'
+    : ';border-color:var(--border);color:var(--muted)';
+  document.getElementById('btn-clip').style.cssText += m === 'clip'
+    ? ';border-color:var(--accent-y);color:var(--accent-y)'
+    : ';border-color:var(--border);color:var(--muted)';
+  render();
+}
+
+function resizeCanvas(w, h) { initCanvas(w, h); }
+
+// ─── SELECTED SHAPE UPDATES ───────────────────────────────
+function updateSelectedColor(val) {
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (s) { s.color = val; render(); }
+}
+
+function updateSelectedProp(key, val) {
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (s) { s[key] = val; render(); }
+}
+
+function setImageMode(mode) {
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (!s) return;
+  s.imageMode = mode;
+  s.maskMode = (mode === 'mask'); // keep legacy compat
+  document.getElementById('silhouette-color-row').style.display = mode === 'silhouette' ? '' : 'none';
+  render();
+}
+
+function updateSilhouetteColor(color) {
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (s) { s.silhouetteColor = color; render(); }
+}
+
+// legacy (kept for safety)
+function updateMaskMode(val) {
+  setImageMode(val ? 'mask' : 'dots');
+}
+
+function deleteSelected() {
+  pushUndo();
+  shapes = shapes.filter(s => s.id !== selectedId);
+  selectedId = null;
+  updateShapeList(); updateRightPanel(); render();
+}
+
+function clearAll() {
+  pushUndo();
+  shapes = []; selectedId = null; shapeCounter = 0;
+  updateShapeList(); updateRightPanel(); render();
+}
+
+function moveShapeUp(id) {
+  const idx = shapes.findIndex(s => s.id === id);
+  if (idx < shapes.length - 1) {
+    [shapes[idx], shapes[idx+1]] = [shapes[idx+1], shapes[idx]];
+    updateShapeList(); render();
+  }
+}
+
+function moveShapeDown(id) {
+  const idx = shapes.findIndex(s => s.id === id);
+  if (idx > 0) {
+    [shapes[idx], shapes[idx-1]] = [shapes[idx-1], shapes[idx]];
+    updateShapeList(); render();
+  }
+}
+
+// ─── IMAGE UPLOAD ─────────────────────────────────────────
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const imgId = 'img_' + Date.now();
+      loadedImages[imgId] = img;
+      const ratio = img.width / img.height;
+      const w = Math.min(240, canvas.width * 0.4);
+      const h = w / ratio;
+      const shape = {
+        id: ++shapeCounter, type: 'image', imgId,
+        x: canvas.width/2, y: canvas.height/2,
+        w, h, color: '#000', rotation: 0, opacity: 100, maskMode: false
+      };
+      shapes.push(shape);
+      selectedId = shape.id;
+      updateShapeList(); updateRightPanel(); render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+// ─── UI SYNC ──────────────────────────────────────────────
+const typeNames = { ellipse:'橢圓', rect:'矩形', triangle:'三角形', blob:'有機形', image:'圖片', text:'文字', brush:'筆刷', pen:'鋼筆', path:'路徑' };
+
+function updateShapeList() {
+  const list = document.getElementById('shape-list');
+  list.innerHTML = [...shapes].reverse().map((s, ri) => {
+    const idx = shapes.length - 1 - ri;
+    const icon = s.type === 'text'
+      ? `<span style="font-size:11px;color:${s.color};font-family:'Bebas Neue',sans-serif;line-height:1">T</span>`
+      : s.type === 'path'
+      ? `<span style="font-size:11px;color:${s.color}">✏</span>`
+      : `<div class="shape-item-dot" style="background:${s.color || '#888'}"></div>`;
+    return `
+      <div class="shape-item ${s.id === selectedId ? 'selected' : ''}"
+        data-id="${s.id}"
+        draggable="true"
+        onclick="selectShape(${s.id})"
+        ondragstart="onDragStart(event,${s.id})"
+        ondragover="onDragOver(event,${s.id})"
+        ondrop="onDrop(event,${s.id})"
+        ondragend="onDragEnd()"
+        style="cursor:grab">
+        ${icon}
+        <span class="shape-item-name">${typeNames[s.type]||s.type} ${idx+1}${s.type==='text'?' — '+(s.content||'').slice(0,8):''}</span>
+        <button class="shape-item-del" onclick="event.stopPropagation();removeShape(${s.id})">×</button>
+      </div>`;
+  }).join('');
+}
+
+function updateRightPanel() {
+  updateShapeList();
+  const ctrl = document.getElementById('selected-controls');
+  const s = shapes.find(sh => sh.id === selectedId);
+  if (!s) { ctrl.classList.add('hidden'); return; }
+
+  ctrl.classList.remove('hidden');
+  document.getElementById('sel-color').value = s.color || '#ff0000';
+
+  const rot = s.rotation || 0;
+  document.getElementById('sel-rotation').value = rot;
+  document.getElementById('sel-rot-val').textContent = rot + '°';
+
+  const rad = s.radius || 0;
+  document.getElementById('sel-radius').value = rad;
+  document.getElementById('sel-radius-val').textContent = rad;
+
+  const opa = s.opacity ?? 100;
+  document.getElementById('sel-opacity').value = opa;
+  document.getElementById('sel-opacity-val').textContent = opa + '%';
+
+  const textCtrl = document.getElementById('text-controls');
+  if (s.type === 'text') {
+    textCtrl.style.display = 'block';
+    document.getElementById('sel-fontsize').value = s.fontSize || 48;
+    document.getElementById('sel-fontsize-val').textContent = s.fontSize || 48;
+    document.getElementById('sel-fontfamily').value = s.fontFamily || 'Bebas Neue';
+  } else { textCtrl.style.display = 'none'; }
+
+  const imgCtrl = document.getElementById('img-controls');
+  if (s.type === 'image') {
+    imgCtrl.style.display = 'block';
+    const mode = s.imageMode || (s.maskMode ? 'mask' : 'dots');
+    document.querySelectorAll('input[name="img-mode"]').forEach(r => { r.checked = (r.value === mode); });
+    document.getElementById('silhouette-color-row').style.display = mode === 'silhouette' ? '' : 'none';
+    if (s.silhouetteColor) document.getElementById('silhouette-color').value = s.silhouetteColor;
+  } else { imgCtrl.style.display = 'none'; }
+}
+
+function selectShape(id) { selectedId = id; updateRightPanel(); render(); }
+
+function removeShape(id) {
+  pushUndo();
+  shapes = shapes.filter(s => s.id !== id);
+  if (selectedId === id) selectedId = null;
+  updateShapeList(); updateRightPanel(); render();
+}
+
+// ─── EXPORT PNG ───────────────────────────────────────────
+function exportPNG() {
+  const prev = selectedId; selectedId = null; render();
+  const link = document.createElement('a');
+  link.download = 'pattern-' + Date.now() + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  selectedId = prev; render();
+}
+
+// ─── EXPORT SVG ───────────────────────────────────────────
+function f(n) { return Math.round(n * 10) / 10; }
+
+function dotSVGShape(x, y, r) {
+  x=f(x); y=f(y); r=f(r);
+  switch (dotShape) {
+    case 'circle':   return `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+    case 'square':   return `<rect x="${f(x-r)}" y="${f(y-r)}" width="${f(r*2)}" height="${f(r*2)}"/>`;
+    case 'triangle': { const h=f(r*1.7); return `<polygon points="${x},${f(y-h*.6)} ${f(x+r)},${f(y+h*.4)} ${f(x-r)},${f(y+h*.4)}"/>`; }
+    case 'pentagon': {
+      const pts = Array.from({length:5},(_,i)=>{const a=(i*2*Math.PI/5)-Math.PI/2;return `${f(x+r*Math.cos(a))},${f(y+r*Math.sin(a))}`;}).join(' ');
+      return `<polygon points="${pts}"/>`;
+    }
+    case 'diamond':  return `<polygon points="${x},${f(y-r)} ${f(x+r)},${y} ${x},${f(y+r)} ${f(x-r)},${y}"/>`;
+    case 'heart': return `<path d="M ${x} ${f(y+r)} C ${f(x-r*2.2)} ${f(y+r*0.3)} ${f(x-r*2.2)} ${f(y-r*1.4)} ${x} ${f(y-r*0.2)} C ${f(x+r*2.2)} ${f(y-r*1.4)} ${f(x+r*2.2)} ${f(y+r*0.3)} ${x} ${f(y+r)}"/>`;
+    case 'star': {
+      const inner = r * 0.42;
+      const pts = Array.from({length:10},(_,i)=>{const a=(i*Math.PI/5)-Math.PI/2;const rr=i%2===0?r:inner;return `${f(x+Math.cos(a)*rr)},${f(y+Math.sin(a)*rr)}`;}).join(' ');
+      return `<polygon points="${pts}"/>`;
+    }
+    case 'cross': {
+      const a = f(r*0.42);
+      return `<polygon points="${f(x-a)},${f(y-r)} ${f(x+a)},${f(y-r)} ${f(x+a)},${f(y-a)} ${f(x+r)},${f(y-a)} ${f(x+r)},${f(y+a)} ${f(x+a)},${f(y+a)} ${f(x+a)},${f(y+r)} ${f(x-a)},${f(y+r)} ${f(x-a)},${f(y+a)} ${f(x-r)},${f(y+a)} ${f(x-r)},${f(y-a)} ${f(x-a)},${f(y-a)}"/>`;
+    }
+    case 'rounded': return `<rect x="${f(x-r)}" y="${f(y-r)}" width="${f(r*2)}" height="${f(r*2)}" rx="${f(r*0.35)}"/>`;
+    case 'xmark': {
+      const a = f(r*0.38);
+      return `<polygon points="${f(x-r)},${f(y-r+a)} ${f(x-r+a)},${f(y-r)} ${x},${f(y-a)} ${f(x+r-a)},${f(y-r)} ${f(x+r)},${f(y-r+a)} ${f(x+a)},${y} ${f(x+r)},${f(y+r-a)} ${f(x+r-a)},${f(y+r)} ${x},${f(y+a)} ${f(x-r+a)},${f(y+r)} ${f(x-r)},${f(y+r-a)} ${f(x-a)},${y}"/>`;
+    }
+  }
+  return '';
+}
+
+function blobSVGPath(cx, cy, r, seed) {
+  const pts = 8, rng = mulberry32(seed), ps = [];
+  for (let i = 0; i < pts; i++) {
+    const angle = (i/pts)*Math.PI*2, noise = 0.55+rng()*0.9;
+    ps.push({x:cx+Math.cos(angle)*r*noise, y:cy+Math.sin(angle)*r*noise});
+  }
+  let d = `M ${f(ps[0].x)} ${f(ps[0].y)}`;
+  for (let i = 0; i < pts; i++) {
+    const curr=ps[i], next=ps[(i+1)%pts];
+    d += ` Q ${f(curr.x)} ${f(curr.y)} ${f((curr.x+next.x)/2)} ${f((curr.y+next.y)/2)}`;
+  }
+  return d + ' Z';
+}
+
+function shapeToSVGClipPath(s, id) {
+  const tr = `transform="translate(${f(s.x)},${f(s.y)}) rotate(${f(s.rotation||0)})"`;
+  let inner = '';
+  switch (s.type) {
+    case 'circle':  inner = `<circle r="${f(s.r)}" ${tr}/>`; break;
+    case 'ellipse': inner = `<ellipse rx="${f(s.w/2)}" ry="${f(s.h/2)}" ${tr}/>`; break;
+    case 'rect':    inner = `<rect x="${f(-s.w/2)}" y="${f(-s.h/2)}" width="${f(s.w)}" height="${f(s.h)}" rx="${s.radius||0}" ${tr}/>`; break;
+    case 'blob':    inner = `<path d="${blobSVGPath(0,0,s.r,s.seed||0)}" ${tr}/>`; break;
+    case 'triangle':inner = `<polygon points="0,${f(-s.h/2)} ${f(s.w/2)},${f(s.h/2)} ${f(-s.w/2)},${f(s.h/2)}" ${tr}/>`; break;
+    case 'path': {
+      const pts = (s.points||[]).map(([px,py])=>`${f(s.x+px)},${f(s.y+py)}`).join(' ');
+      inner = `<polygon points="${pts}"/>`; break;
+    }
+    default: return '';
+  }
+  return `<clipPath id="${id}">${inner}</clipPath>`;
+}
+
+function exportSVG() {
+  const W = canvas.width, H = canvas.height;
+  const showEmpty = document.getElementById('show-empty').checked;
+  const parts = [];
+
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`);
+  parts.push(`<rect width="${W}" height="${H}" fill="${bgColor}"/>`);
+
+  if (fillMode === 'clip') {
+    const defs = shapes.filter(s=>s.type!=='image').map(s=>shapeToSVGClipPath(s,`s${s.id}`)).filter(Boolean);
+    if (defs.length) parts.push(`<defs>${defs.join('')}</defs>`);
+    if (showEmpty) {
+      const empties=[];
+      for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) empties.push(dotSVGShape(gx,gy,dotRadius));
+      parts.push(`<g fill="none" stroke="${dotBorderColor}" stroke-width="${dotBorderWidth}">${empties.join('')}</g>`);
+    }
+    shapes.forEach(s => {
+      if (s.type==='image') return;
+      const op=(s.opacity??100)/100;
+      const allDots=[];
+      for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) allDots.push(dotSVGShape(gx,gy,dotRadius));
+      parts.push(`<g clip-path="url(#s${s.id})" fill="${s.color}" opacity="${op}">${allDots.join('')}</g>`);
+    });
+  } else {
+    offCtx.clearRect(0, 0, W, H);
+    shapes.forEach(s => { if (!s.maskMode) drawShapeToCtx(offCtx, s); });
+    const data = offCtx.getImageData(0, 0, W, H).data;
+    if (showEmpty) {
+      const empties=[];
+      for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) {
+        const idx=(Math.round(gy)*W+Math.round(gx))*4;
+        if (data[idx+3]<=20) empties.push(dotSVGShape(gx,gy,dotRadius));
+      }
+      if (empties.length) parts.push(`<g fill="none" stroke="${dotBorderColor}" stroke-width="${dotBorderWidth}">${empties.join('')}</g>`);
+    }
+    const colorMap={};
+    for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) {
+      const idx=(Math.round(gy)*W+Math.round(gx))*4;
+      if (data[idx+3]>20) { const k=`${data[idx]},${data[idx+1]},${data[idx+2]}`; if(!colorMap[k]) colorMap[k]=[]; colorMap[k].push([gx,gy]); }
+    }
+    for (const [key,dots] of Object.entries(colorMap)) parts.push(`<g fill="rgb(${key})">${dots.map(([x,y])=>dotSVGShape(x,y,dotRadius)).join('')}</g>`);
+  }
+
+  parts.push('</svg>');
+  const blob = new Blob([parts.join('')], { type: 'image/svg+xml' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=`pattern-${Date.now()}.svg`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── KEYBOARD ─────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  // Don't intercept when typing in text input
+  if (textEditing) return;
+  if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+
+  // Undo / Redo
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
+
+  // Tool shortcuts
+  const toolKeys = { v:'select', e:'ellipse', r:'rect', g:'triangle', b:'blob', p:'brush', n:'pen', t:'text' };
+  if (!e.ctrlKey && !e.metaKey && toolKeys[e.key.toLowerCase()]) {
+    setTool(toolKeys[e.key.toLowerCase()]); return;
+  }
+
+  // Pen tool: Enter = finish open path, Escape = cancel
+  if (mode === 'penning') {
+    if (e.key === 'Enter') { e.preventDefault(); finalizePen(false); return; }
+    if (e.key === 'Escape') { penAnchors = []; penMousePos = null; penIsDown = false; mode = 'idle'; render(); return; }
+  }
+
+  // Delete selected
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId !== null) { deleteSelected(); return; }
+  if (e.key === 'Escape') { selectedId = null; updateRightPanel(); render(); return; }
+
+  // Space → pan mode
+  if (e.key === ' ') { e.preventDefault(); spaceDown = true; canvasWrap.style.cursor = 'grab'; return; }
+
+  // Arrow nudge
+  if (selectedId !== null && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    const s = shapes.find(sh => sh.id === selectedId);
+    if (!s) return;
+    const step = e.shiftKey ? 10 : 1;
+    if (e.key === 'ArrowUp')    s.y -= step;
+    if (e.key === 'ArrowDown')  s.y += step;
+    if (e.key === 'ArrowLeft')  s.x -= step;
+    if (e.key === 'ArrowRight') s.x += step;
+    render();
+  }
+});
+
+document.addEventListener('keyup', e => {
+  if (e.key === ' ') {
+    spaceDown = false;
+    if (mode !== 'panning') canvasWrap.style.cursor = '';
+  }
+});
+
+// ─── TEXT INPUT EVENTS ────────────────────────────────────
+document.getElementById('text-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); confirmTextInput(); }
+  if (e.key === 'Escape') {
+    document.getElementById('text-editor').style.display = 'none';
+    textEditing = false; textTargetId = null;
+  }
+});
+document.getElementById('text-input').addEventListener('input', resizeTextInput);
+
+document.addEventListener('mousedown', e => {
+  if (!textEditing) return;
+  const editor = document.getElementById('text-editor');
+  if (!editor.contains(e.target) && e.target !== canvas) confirmTextInput();
+});
+
+// ─── START ────────────────────────────────────────────────
+initCanvas(600, 600);
+
+shapes = [
+  { id: ++shapeCounter, type:'ellipse', x:180, y:200, w:260, h:260, color:'#ff4713', rotation:0, opacity:100 },
+  { id: ++shapeCounter, type:'blob',   x:400, y:350, r:140, color:'#3ebf2f', rotation:0, opacity:100, seed:42 },
+  { id: ++shapeCounter, type:'rect',   x:330, y:160, w:160, h:120, color:'#1b5fff', rotation:15, opacity:100, radius:0 },
+];
+updateShapeList();
+render();
+</script>
+</body>
+</html>
