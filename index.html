@@ -631,6 +631,14 @@ select { border-radius: 6px; }
   </div>
 
   <div class="section">
+    <div class="section-label">專案</div>
+    <button class="action-btn" onclick="saveProjectFile()" title="Cmd+S">↓ 存成專案檔（.json）</button>
+    <button class="action-btn" onclick="document.getElementById('project-file').click()" title="Cmd+O">↑ 開啟專案檔</button>
+    <input type="file" id="project-file" accept=".json,application/json" style="display:none" onchange="openProjectFile(event)">
+    <div id="save-status" style="font-size:11px;color:var(--muted);line-height:1.5;">自動儲存在這台電腦的瀏覽器</div>
+  </div>
+
+  <div class="section">
     <button class="action-btn export" onclick="exportPNG()">↓ 匯出 PNG</button>
     <button class="action-btn export ghost" onclick="exportSVG()">↓ 匯出 SVG</button>
     <button class="action-btn danger" onclick="clearAll()">✕ 清除全部</button>
@@ -920,6 +928,7 @@ function canvasPos(e) {
 
 // ─── RENDER ───────────────────────────────────────────────
 function render() {
+  if (typeof scheduleSave === 'function') scheduleSave();
   fillMode === 'clip' ? renderClip() : renderSample();
   if (pendingShape && (mode === 'drawing' || mode === 'brushing')) drawPendingOutline(ctx, pendingShape);
   if (mode === 'penning') drawPenPreview(ctx);
@@ -3162,6 +3171,10 @@ document.addEventListener('keydown', e => {
     if (s && s.type === 'pen') { e.preventDefault(); enterPenEdit(s.id); return; }
   }
 
+  // Cmd/Ctrl+S 存專案檔、Cmd/Ctrl+O 開專案檔
+  if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); saveProjectFile(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'o') { e.preventDefault(); document.getElementById('project-file').click(); return; }
+
   // Cmd/Ctrl+D：複製選取形狀（往右下偏移一格點距，方便看出來）
   if ((e.ctrlKey || e.metaKey) && k === 'd' && selectedId !== null) {
     e.preventDefault();
@@ -3221,7 +3234,148 @@ document.addEventListener('mousedown', e => {
   if (!editor.contains(e.target) && e.target !== canvas) confirmTextInput();
 });
 
+// ─── PROJECT SAVE / LOAD ──────────────────────────────────
+// 自動存檔用 IndexedDB（容量比 localStorage 大，圖片放得下）
+const DB_NAME = 'minz-pattern-tool', DB_STORE = 'kv', AUTOSAVE_KEY = 'autosave';
+let saveTimer = null, restoring = false, lastSavedJSON = '';
+
+function idb(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open(DB_NAME, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(DB_STORE);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction(DB_STORE, mode);
+      const req = fn(tx.objectStore(DB_STORE));
+      tx.oncomplete = () => resolve(req && req.result);
+      tx.onerror = () => reject(tx.error);
+    };
+  });
+}
+
+// 整個專案（形狀、點陣設定、畫布、用到的圖片）打包成一個物件
+function serializeProject() {
+  const usedImgs = {};
+  shapes.forEach(sh => {
+    if (sh.type === 'image' && loadedImages[sh.imgId]) usedImgs[sh.imgId] = loadedImages[sh.imgId].src;
+  });
+  return {
+    app: 'minz-pattern-tool', version: 1, savedAt: new Date().toISOString(),
+    canvas: { w: canvas.width, h: canvas.height },
+    settings: {
+      dotRadius, dotSpacing, dotBorderColor, dotBorderWidth, dotShape, bgColor, fillMode,
+      showEmpty: document.getElementById('show-empty').checked
+    },
+    shapeCounter, shapes, images: usedImgs
+  };
+}
+
+// 把專案套回畫面：設定、滑桿、按鈕狀態都要同步
+async function applyProject(p) {
+  restoring = true;
+  const st = p.settings || {};
+  initCanvas(p.canvas?.w || 600, p.canvas?.h || 600);
+  dotRadius = st.dotRadius ?? 6;
+  dotSpacing = st.dotSpacing ?? 18;
+  dotBorderColor = st.dotBorderColor ?? '#d6e6f6';
+  dotBorderWidth = st.dotBorderWidth ?? 1;
+  const sync = (id, v, labelId) => {
+    document.getElementById(id).value = v;
+    if (labelId) document.getElementById(labelId).textContent = v;
+  };
+  sync('dot-size', dotRadius, 'dot-size-val');
+  sync('dot-spacing', dotSpacing, 'dot-spacing-val');
+  sync('dot-border-color', dotBorderColor);
+  sync('border-w', dotBorderWidth, 'border-w-val');
+  document.getElementById('show-empty').checked = st.showEmpty ?? true;
+  setDotShape(st.dotShape || 'circle');
+  setBg(st.bgColor || '#ffffff');
+  setFillMode(st.fillMode || 'sample');
+
+  // 圖片要等解碼完才能畫
+  const imgs = p.images || {};
+  await Promise.all(Object.entries(imgs).map(([id, src]) => new Promise(res => {
+    const img = new Image();
+    img.onload = () => { loadedImages[id] = img; res(); };
+    img.onerror = res;
+    img.src = src;
+  })));
+
+  shapes = Array.isArray(p.shapes) ? p.shapes : [];
+  shapeCounter = p.shapeCounter || 0;
+  syncShapeCounter();
+  selectedId = null;
+  penEditId = null;
+  updateShapeList(); updateRightPanel(); render();
+  restoring = false;
+}
+
+// 有變動就排一次存檔（停手 800ms 後才真的寫入，避免拖曳時一直存）
+function scheduleSave() {
+  if (restoring) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(autosaveNow, 800);
+}
+
+async function autosaveNow() {
+  const json = JSON.stringify(serializeProject());
+  const body = json.replace(/"savedAt":"[^"]*",/, '');
+  if (body === lastSavedJSON) return;      // 內容沒變（只是 hover 重繪）就不寫
+  try {
+    await idb('readwrite', st => st.put(json, AUTOSAVE_KEY));
+    lastSavedJSON = body;
+    const t = new Date();
+    setSaveStatus(`已自動儲存 · ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`);
+  } catch (err) {
+    setSaveStatus('⚠ 自動儲存失敗，請改用「存成專案檔」');
+  }
+}
+
+function setSaveStatus(text) { document.getElementById('save-status').textContent = text; }
+
+// 下載 .json 專案檔（圖片一起打包進去，換電腦也能開）
+function saveProjectFile() {
+  const blob = new Blob([JSON.stringify(serializeProject())], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
+  a.href = url; a.download = `pattern-${stamp}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function openProjectFile(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    let p;
+    try { p = JSON.parse(reader.result); } catch { p = null; }
+    if (!p || p.app !== 'minz-pattern-tool' || !Array.isArray(p.shapes)) {
+      alert('這不是 Pattern Tool 的專案檔');
+      return;
+    }
+    pushUndo();                // 開檔前的畫面可以用 Cmd+Z 回去（點陣設定除外）
+    await applyProject(p);
+    scheduleSave();
+    setSaveStatus(`已開啟 ${file.name}`);
+  };
+  reader.readAsText(file);
+}
+
+// 關閉分頁前補存一次
+window.addEventListener('beforeunload', () => {
+  try {
+    const json = JSON.stringify(serializeProject());
+    if (json.replace(/"savedAt":"[^"]*",/, '') !== lastSavedJSON) {
+      idb('readwrite', st => st.put(json, AUTOSAVE_KEY));
+    }
+  } catch {}
+});
+
 // ─── START ────────────────────────────────────────────────
+restoring = true;   // 讀完自動存檔前先別存，免得範例畫面蓋掉上次進度
 initCanvas(600, 600);
 
 shapes = [
@@ -3231,6 +3385,19 @@ shapes = [
 ];
 updateShapeList();
 render();
+
+// 有自動存檔就還原上次的進度，沒有就用上面的範例形狀
+idb('readonly', st => st.get(AUTOSAVE_KEY)).then(async json => {
+  if (!json) return;
+  try {
+    const p = JSON.parse(json);
+    await applyProject(p);
+    lastSavedJSON = json.replace(/"savedAt":"[^"]*",/, '');
+    const t = new Date(p.savedAt);
+    setSaveStatus(`已還原上次進度（${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}）`);
+  } catch {}
+}).catch(() => setSaveStatus('⚠ 這個瀏覽器無法自動儲存，請用專案檔'))
+  .finally(() => { restoring = false; });
 </script>
 </body>
 </html>
