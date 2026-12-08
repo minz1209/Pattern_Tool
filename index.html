@@ -3,28 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PATTERN TOOL</title>
+<title>Pattern Tool · Minz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&family=Noto+Sans+TC:wght@700;900&family=Oswald:wght@700&family=Playfair+Display:wght@700;900&family=Montserrat:wght@700;900&family=Space+Grotesk:wght@700&family=Raleway:wght@800;900&family=Anton&family=Righteous&family=Abril+Fatface&family=Black+Han+Sans&family=Permanent+Marker&family=Teko:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@700&family=Playfair+Display:wght@700;900&family=Montserrat:wght@700;900&family=Space+Grotesk:wght@700&family=Raleway:wght@800;900&family=Anton&family=Righteous&family=Abril+Fatface&family=Black+Han+Sans&family=Permanent+Marker&family=Teko:wght@700&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #0f0f0f;
-  --panel: #1a1a1a;
-  --border: #2e2e2e;
-  --text: #f0f0f0;
-  --muted: #666;
-  --accent-o: #ff4713;
-  --accent-g: #3ebf2f;
-  --accent-b: #1b5fff;
-  --accent-y: #f5d800;
+  /* 品牌色：沿用 itsminz.com（米白 shell、深藏青 ink），點綴改用寶藍 */
+  --bg: #ffffff;
+  --panel: #f9f5f2;
+  --border: #e5ddd2;
+  --text: #0a1a2b;
+  --muted: #5f6b78;
+  --accent: #1b52dd;          /* 寶藍：所有選取、焦點、數值 */
+  --accent-soft: #e7eefc;     /* 選取狀態底色 */
+  --stage: #ece6de;           /* 畫布外圍 */
+  --accent-o: #d6412b;        /* 刪除 */
+  --accent-g: var(--accent);
+  --accent-b: var(--accent);
+  --accent-y: var(--accent);  /* 舊變數名保留給 inline style 用 */
 }
 
 body {
-  background: var(--bg);
+  background: var(--panel);
   color: var(--text);
-  font-family: 'DM Mono', monospace;
+  font-family: 'Bricolage Grotesque', 'Noto Sans TC', 'PingFang TC', sans-serif;
+  -webkit-font-smoothing: antialiased;
   display: flex;
   height: 100vh;
   overflow: hidden;
@@ -33,8 +38,8 @@ body {
 
 /* ─── LEFT PANEL ─── */
 #left-panel {
-  width: 220px;
-  min-width: 220px;
+  width: 236px;
+  min-width: 236px;
   background: var(--panel);
   border-right: 1px solid var(--border);
   display: flex;
@@ -47,16 +52,26 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.panel-header .brand {
+  display: inline-flex;
+  color: var(--text);
+  margin-bottom: 14px;
+  transition: color 0.15s;
+}
+.panel-header .brand:hover { color: var(--accent); }
+.panel-header .brand svg { height: 26px; width: auto; fill: currentColor; display: block; }
+
 .panel-header h1 {
-  font-family: 'Bebas Neue', sans-serif;
   font-size: 22px;
-  letter-spacing: 0.08em;
-  color: var(--accent-y);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
   line-height: 1;
 }
+.panel-header h1 span { color: var(--accent); }
 
 .panel-header p {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   margin-top: 3px;
   letter-spacing: 0.05em;
@@ -68,10 +83,10 @@ body {
 }
 
 .section-label {
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  color: var(--muted);
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text);
   margin-bottom: 10px;
 }
 
@@ -85,13 +100,14 @@ body {
 }
 
 .tool-btn {
+  border-radius: 8px;
   flex: 1;
   min-width: 40px;
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--muted);
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
+  font-family: inherit;
+  font-size: 11px;
   padding: 7px 4px 5px;
   cursor: pointer;
   display: flex;
@@ -102,8 +118,8 @@ body {
   letter-spacing: 0.03em;
 }
 
-.tool-btn:hover { border-color: var(--accent-y); color: var(--text); }
-.tool-btn.active { border-color: var(--accent-y); background: #232300; color: var(--accent-y); }
+.tool-btn:hover { border-color: var(--accent); color: var(--text); }
+.tool-btn.active { border-color: var(--accent-y); background: var(--accent-soft); color: var(--accent-y); }
 .tool-btn svg { opacity: 0.85; }
 
 .shape-grid {
@@ -116,8 +132,8 @@ body {
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--text);
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
+  font-family: inherit;
+  font-size: 12px;
   padding: 10px 6px;
   cursor: pointer;
   display: flex;
@@ -129,7 +145,7 @@ body {
 }
 
 .shape-btn:hover { border-color: var(--accent-y); }
-.shape-btn.active { border-color: var(--accent-y); background: #232300; }
+.shape-btn.active { border-color: var(--accent-y); background: var(--accent-soft); }
 .shape-btn svg { opacity: 0.85; }
 
 .color-row {
@@ -139,10 +155,11 @@ body {
   margin-bottom: 8px;
 }
 
-.color-row label { font-size: 10px; color: var(--muted); flex: 1; }
+.color-row label { font-size: 12px; color: var(--muted); flex: 1; }
 
 input[type="color"] {
   width: 32px; height: 24px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: none;
   cursor: pointer;
@@ -157,8 +174,8 @@ input[type="color"] {
   margin-bottom: 4px;
 }
 
-.slider-row label { font-size: 10px; color: var(--muted); }
-.slider-val { font-size: 10px; color: var(--accent-y); }
+.slider-row label { font-size: 12px; color: var(--muted); }
+.slider-val { font-size: 12px; color: var(--accent-y); }
 
 input[type="range"] {
   width: 100%;
@@ -175,7 +192,9 @@ input[type="range"] {
 }
 
 .dot-shape-opt {
-  width: 32px; height: 32px;
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
   display: flex;
@@ -186,28 +205,31 @@ input[type="range"] {
 }
 
 .dot-shape-opt:hover { border-color: var(--accent-y); }
-.dot-shape-opt.active { border-color: var(--accent-y); background: #232300; }
+.dot-shape-opt.active { border-color: var(--accent-y); background: var(--accent-soft); }
 
 .swatch-row { display: flex; gap: 5px; flex-wrap: wrap; }
 
 .swatch {
   width: 22px; height: 22px;
+  border-radius: 50%;
   border: 1px solid var(--border);
   cursor: pointer;
   transition: transform 0.1s;
 }
 
-.swatch:hover { transform: scale(1.15); border-color: #fff4; }
+.swatch:hover { transform: scale(1.15); border-color: var(--accent); }
 
 .action-btn {
   width: 100%;
-  padding: 9px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-weight: 500;
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--text);
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, color 0.15s;
@@ -216,8 +238,10 @@ input[type="range"] {
 
 .action-btn:hover { border-color: var(--accent-y); color: var(--accent-y); }
 .action-btn.danger:hover { border-color: var(--accent-o); color: var(--accent-o); }
-.action-btn.export { border-color: var(--accent-g); color: var(--accent-g); }
-.action-btn.export:hover { background: #0a1f0a; }
+.action-btn.export { background: var(--accent); border-color: var(--accent); color: #fff; }
+.action-btn.export:hover { background: #1642b4; border-color: #1642b4; color: #fff; }
+.action-btn.export.ghost { background: var(--bg); color: var(--accent); }
+.action-btn.export.ghost:hover { background: var(--accent-soft); color: var(--accent); }
 
 /* ─── CANVAS ─── */
 #canvas-wrap {
@@ -225,7 +249,7 @@ input[type="range"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #080808;
+  background: var(--stage);
   position: relative;
   overflow: hidden;
 }
@@ -234,19 +258,16 @@ input[type="range"] {
 #canvas-bg {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(45deg, #111 25%, transparent 25%),
-    linear-gradient(-45deg, #111 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #111 75%),
-    linear-gradient(-45deg, transparent 75%, #111 75%);
-  background-size: 20px 20px;
-  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  /* 畫布外圍用淡淡的點陣，呼應工具本身 */
+  background-image: radial-gradient(circle, #d8cfc3 1.2px, transparent 1.4px);
+  background-size: 18px 18px;
   pointer-events: none;
 }
 
 #main-canvas {
   display: block;
   cursor: crosshair;
-  box-shadow: 0 0 60px #0008;
+  box-shadow: 0 1px 2px #0a1a2b14, 0 12px 40px #0a1a2b1f;
   transform-origin: center center;
   position: relative;
 }
@@ -256,7 +277,7 @@ input[type="range"] {
   bottom: 50px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.1em;
   pointer-events: none;
@@ -265,6 +286,7 @@ input[type="range"] {
 
 /* ─── ZOOM CONTROLS ─── */
 #zoom-controls {
+  border-radius: 10px;
   position: absolute;
   bottom: 16px;
   right: 16px;
@@ -281,7 +303,7 @@ input[type="range"] {
   background: none;
   border: none;
   color: var(--muted);
-  font-family: 'DM Mono', monospace;
+  font-family: inherit;
   font-size: 12px;
   cursor: pointer;
   padding: 3px 7px;
@@ -292,7 +314,7 @@ input[type="range"] {
 .zoom-btn:hover { color: var(--accent-y); }
 
 #zoom-label {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text);
   min-width: 42px;
   text-align: center;
@@ -307,7 +329,7 @@ input[type="range"] {
   position: absolute;
   bottom: 16px;
   left: 16px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.08em;
   pointer-events: none;
@@ -315,8 +337,8 @@ input[type="range"] {
 
 /* ─── RIGHT PANEL ─── */
 #right-panel {
-  width: 210px;
-  min-width: 210px;
+  width: 224px;
+  min-width: 224px;
   background: var(--panel);
   border-left: 1px solid var(--border);
   display: flex;
@@ -334,11 +356,11 @@ input[type="range"] {
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   transition: background 0.1s;
-  font-size: 10px;
+  font-size: 12px;
 }
 
-.shape-item:hover { background: #222; }
-.shape-item.selected { background: #232300; }
+.shape-item:hover { background: #f1ebe4; }
+.shape-item.selected { background: var(--accent-soft); }
 
 .shape-item-dot {
   width: 12px; height: 12px;
@@ -383,10 +405,11 @@ input[type="range"] {
 #selected-controls .section-label { margin-bottom: 8px; }
 
 .upload-area {
-  border: 1px dashed var(--border);
+  border-radius: 8px;
+  border: 1px dashed #cfc5b8;
   padding: 10px;
   text-align: center;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   cursor: pointer;
   transition: border-color 0.15s;
@@ -401,7 +424,7 @@ input[type="range"] {
   align-items: center;
   gap: 6px;
   margin-bottom: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
 }
@@ -413,21 +436,29 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
   position: absolute;
   top: 12px;
   right: 12px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.08em;
-  background: #111;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  max-width: min(520px, calc(100% - 24px));
+  line-height: 1.6;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
 }
 
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); }
+::-webkit-scrollbar-thumb { background: #d8cfc3; border-radius: 4px; }
 
 .shape-item.drag-over-above { border-top: 2px solid var(--accent-y); }
 .shape-item.drag-over-below { border-bottom: 2px solid var(--accent-y); }
 .shape-item.dragging { opacity: 0.35; }
+
+/* 焦點框：鍵盤操作時看得到 */
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select { border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -435,8 +466,9 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
 <!-- LEFT PANEL -->
 <div id="left-panel">
   <div class="panel-header">
-    <h1>PATTERN<br>TOOL</h1>
-    <p>點陣圖樣生成器 v2.0</p>
+    <a class="brand" href="https://itsminz.com" target="_blank" rel="noopener" title="itsminz.com"><svg viewBox="0 0 126.49 45.08" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minz"><g><path d="M56.11,31.88s.24-.15.15-.46c-.08-.27-.42-.19-.53-.23-.12-.04-.53-.29-.61-.3-.18-.04-.43.04-.61,0-.08-.02-.43-.27-.53-.38l-.3-.91c.07-.19.33-.05.46,0,.26.1.53.42.69.38.14-.22.41-.49.53-.69.04-.07.11-.39.15-.46.2-.31.61-.37.46-.91-.02-.07-.23-.2-.3-.3-.43-.63-.6-.7-1.14-1.14-.62-.5-.51-.87-.84-1.45-.1-.17-.83-.85-.23-.84l1.07.91,1.45-1.6c.14-.49-.17-.53-.3-.76-.04-.07.03-.2,0-.23-.03-.03-.16.04-.23,0-.21-.12-.53-.57-.76-.76-.85-.71-2.49-2.15-3.51-2.44-.16-.05-.43-.55-.71-.88-.07-.07-.14-.13-.2-.2-.03-.02-.05-.05-.08-.06h.02c-.08-.1-.16-.19-.24-.27-.21-.23-.38-.48-.54-.74-.32-.52-.59-1.08-1-1.53-.15-.18-.27-.37-.37-.58-.02,0-.05,0-.07,0-.21-.19-.39-.43-.61-.61-.7-.58-1.55-1.08-2.29-1.52-1.04-.62-2.5-.97-3.66-1.22-.58-.13-1.4-.24-1.98-.3-2.04-.21-3.72-.19-5.79-.3-1.13-.07-2.55-.52-3.66-.15h-.15c-.86-.68-1.89-.04-2.9-.15-1.41-.15-2.76,0-4.12-.15-.89-.09-1.91.07-2.82,0v.3c-1.84-.4-3.84-.04-5.56.3-.68.14-1.33.27-1.98.46-.11.03-.35.43-.46.46-1.1.3-2.3.64-3.2,1.37-.43.35-.71.91-1.3.91l-.28.56c-.03.14-.08.28-.14.42-.13.32-.33.59-.58.81,0,0,0,0,0,.01-.08.34-.15.68-.24,1.01-.08.47-.26.89-.56,1.27,0,0-.01.01-.02.02-.06.17-.23.25-.31.39-.21.38-.39.92-.46,1.37-.2.07-.76.66-.84.69-.1.03-.21-.03-.3,0-.06.02-.09.13-.15.15-.62.18-1.41.13-2.06.3.08.47-.42.44-.69.61-.32.2-.39.62-.69.84.09.42-.14.7-.15,1.07.42.35.22.84.3,1.22.01.06.27.37.3.46.03.08-.03.2,0,.23.03.03.16-.04.23,0,.21.12.61.72.76.76.45.13.79.42.91.46.09.03.21-.03.3,0,.22.06.32.66.53.84v.15c-.02.06-.14.09-.15.15-.17.76.22,1.35.69,1.91.27-.02.4.3.61.46.44.32,1.21.9,1.68.61.34.36.96.21,1.37.3.65.14.76.14,1.52,0,.43-.08.63.13.76.15.55.08.77-.11,1.37,0,.24.04.53-.02.79,0,.09-.02.17-.06.26-.07.34-.11.68-.13,1.04-.06.4.07.79.14,1.19.15-.23,0-.46-.01-.69-.02.46.01.92.02,1.38.05.12,0,.23.01.35.03.04,0,.07,0,.11.01.01,0,.03,0,.04,0l.88.06c.1,0,.86.17.91.15,1.19-.33,2.54-.02,3.81-.15.94-.1,1.87,0,2.9-.15.66-.1,1.24-.03,1.98-.15.21-.03.47.02.69,0,0,0,2.17-.17,4.16,0,.12,0,.23.01.34,0,.72-.11,1.51-.26,2.13-.15,1.22.2,2.61-.37,3.81-.15.42.07.7.1,1.22,0,.06-.01.26-.27.53-.15l-.15.69c-.53.94-1.08,1.88-1.68,2.74-.35.51-.6.78-.91,1.37-.12.23-.44.27-.3.76.22.14.49.41.69.53.07.04.39.11.46.15.26.17.37.57.76.46.12-.03.11-.29.3,0l1.37-1.22,1.6-.91-.76,2.21-.3.76.15,1.3c.25-.08.29.12.38.15.39.14.82.21,1.22.3.06.01.09.14.15.15.61.14.98-.49,1.14-.99.03-.1-.05-.36.23-.23.13.06.29.38.38.53.7,1.16,1.83,2.21,2.29,3.58h.3l.3,1.68c.54.09.92-.22,1.45-.15l1.14-.53.15-.91c-.23-.18-.21-.67-.3-.91-.19-.48-.67-1.18-.76-1.68-.05-.25-.04-.71.23-.84.35-.16.14.46.38.53.18.7.75,1.25,1.07,1.83.04.07-.03.2,0,.23s.16-.04.23,0c.15.08.3.35.46.46l1.98-1.22c.08-.04.2.03.3,0,.43-.12.08-.68.08-.99-.5-.77-.98-1.3-1.22-2.13-.04-.13-.41-.24-.3-.53.25-.06.3.15.53.15.24,0,.28-.2.46-.15.39.55,1.05.34,1.52.76l1.3-1.91c0-.08-.92-.86-1.07-1.07-.3-.43-.61-.51-.91-.91-.1-.13-.21-.15-.15-.38l.99-.3c.52-.52.87-.32,1.37-.46.13-.04.25-.42.53-.3-.02-.22.03-.48,0-.69-.04-.23-.07-.69,0-1.07ZM40.71,26.09c-.09.34-.23.65-.3.91-.09.33.09.54-.38.84-.03.02-.11-.02-.15,0-.1.06-.41.29-.46.3-.22.05-.53-.04-.76,0-.51.08-.95.1-1.52.15-3.98.33-7.61.49-11.28.3l-.46.15c-.19-.27-.7-.58-.84-.84-.04-.07.03-.2,0-.23s-.16.04-.23,0c-.18-.1-.49-.58-.61-.61-.16-.05-.43.04-.61,0-.06-.01-.1-.21-.3-.15-.06.02-.09.14-.15.15-.21.05-.49.03-.61-.15-.24.12-.42.32-.61.46-.04.03-.12-.02-.15,0-.22.17-.71.86-.84,1.14-.04.08.03.2,0,.3-.09.32-1.11.26-1.45.23-.81-.08-.85-.09-1.68,0-.63.07-2.17-.34-2.29-.3-1.84.51-4-.2-5.95.15-.51.09-1.11-.25-1.52-.3-.29-.04-.64.05-.91,0-.06-.01-.14-.24-.38-.15.08-.24-.14-.32-.15-.38-.06-.32.06-.75,0-1.07-.05-.25-.54-1.21-.91-1.14-.02-.12.03-.28,0-.38-.13-.45-1.48-1-1.83-1.37.12-.18.49-.03.69-.08.06-.01.09-.13.15-.15.67-.27,1.25-.65,1.83-.91.31-.14,1.12-.72,1.3-.99.03-.04.28-.54.3-.61.03-.08.15-.43.15-.46.06-.32-.11-1.01.38-1.14.38-.1,1.33.03,1.83,0,1.17-.07,2.04-.06,3.2,0,6.52.35,12.86.14,19.21.46.06-.02.09-.14.15-.15.51-.11,1.35.08,1.91,0l-.46.84c-.09,1.47-.81,2.61-1.37,3.96-.05.11.03.34-.15.53.03.03.16-.04.23,0,.57.32.68.66.99,1.14.21.32.49.14.69.38.24-.11.43-.33.61-.46.48-.32,1.44-.73,1.75-1.3.04-.07-.03-.2,0-.23.03-.03.15.03.23,0,.09-.04.49-.35.53-.3-.04.31.05.7,0,.99,0,.04-.24.15-.15.46.31.16.56.5.84.69.03.02.11-.02.15,0,.38.23.76.53,1.22.46l1.45-1.83c.16.39-.27.56-.3.69ZM47.42,24.72c-.01.06-.14.09-.15.15-.05.22-.11.43-.15.61-.06.25.11.49-.23.69l-1.52.46h-.84c-.08-.24.14-.32.15-.38.11-.64-.07-1.29-.15-1.83-.03-.21.02-.47,0-.69.23.09.54-.27.69-.3.42-.09,1.07.06,1.52,0,.43.44.81.61.69,1.3Z"/><path d="M16.47,21.29c.08.25-.14.31-.15.38-.04.15-.15.58-.15.61,0,.05.14.09.15.15.03.16-.02.36,0,.53h-.3c.06.29-.2.41-.38.61l-1.07.3-1.14-.53c.11-.24-.14-.41-.15-.46-.06-.36.14-.83-.15-1.07l1.14-1.14c.33.04.77-.06,1.07,0,.21.04.67.51.91.61.08.03.2-.03.23,0Z"/><path d="M72.33,26.42c.07.07-.01,1.09.07,1.33.02.05.19.25.31.55.32.85.85,2.62,1.02,3.6.05.28,0,.62.04.91.43,0,.9-.09,1.33-.07.05,0,.09.13.15.13,1.17.12,2.49.03,3.66.1.29.02.61-.05.91-.04.1-.25-.16-.44-.16-.48-.13-.66-.02-1.11-.23-1.81-.15-.51-.47-1.4-.38-1.95.02-.13.34-.43.25-.64.28.08.37-.11.48-.16.09-.04.36-.12.41-.16.27-.2.51-.8.9-.25.25.35.41.33.59.67.06.12.29.47.31.55.04.16-.01.39.03.56.04.19.25.43.18.83-.12.68.32,2.01.56,2.78.55,1.83.96,3.65,1.4,5.55.01.05.14.08.15.13.08.46,0,1,.07,1.47l-.55.17-.11.71-1.07-.37-.9.18c-.03-.16.01-.35-.02-.49-.24-.96-.49-1.92-.7-2.91-.05-.25,0-.38-.02-.42-.06-.17-.25-.51-.31-.69-.04-.11,0-.43-.23-.48-.38-.08-1.1.13-1.54.08-.29-.04-.29-.2-.71-.11-.99.21-1.95-.05-2.82-.14-.19-.02-.43.04-.63.03l.32.9c.14.96.29,1.89.56,2.78.02.07.25.21.16.48l-2.15.67c-.11-.25-.48-.24-.5-.26-.03-.02.03-.15-.01-.21-.08-.13-.39-.36-.45-.54-.12-.36-.24-.77-.34-1.11-.21-.71-.21-1.57-.39-2.23-.03-.12-.42-.56-.45-.68-.26-.98-.46-1.96-.7-2.91-.33-1.3-.55-2.76-1.04-4.02-.02-.06-.13-.08-.15-.13-.06-.18.08-.44-.17-.55l.37-1,.41-.23-.03-.56,1.05-.05c.32.24.67.57,1.08.51Z"/><path d="M123.58,30.08l.84-.04c.02.11-.01.26.02.35.13.4.35.84.48,1.24.43,1.31.63,2.31,1.02,3.6.02.06.14.08.15.13.19.85.1,1.51.26,2.38.12.66.22.63.07,1.4-.11.57-.09,1.12-.2,1.7-.08.39-.16.95-.36,1.28-.12.2-.8.94-1,1.1-.09.08-.42.23-.55.31-.09.05-.34.28-.41.3-.12.04-.29-.01-.42.02-.05.01-.08.14-.13.15-.28.05-1.13.1-1.4.07-.04,0-.16-.22-.43-.12-.06.02-.08.14-.13.15-.29.07-.67,0-.98.05l-1.12-1.28v-.14c.28-.41.88-.71.78-1.23h.28s.19-.44.19-.44c.23.01.48-.06.7-.03.25.03.71.04.99.09.06,0,.11.19.29.13.06-.02.08-.13.13-.15.14-.04.34,0,.49-.02l.38-.93c.04-.97.16-2.21-.02-3.23,0-.05-.13-.08-.15-.13-.08-.33-.09-.79-.19-1.11-.02-.06-.31-.46-.37-.47l-.35.02v.28c-.24.09-.79.3-1.02.47-.12.09-.32.41-.4.44-.12.04-.85.07-.98.05-.09-.02-.2-.31-.42.02-.17-.13-.37-.17-.57-.25-.4-.16-.94-.38-1.3-.64-.21-.15-.82-.68-.96-.87-.02-.03-.3-.52-.31-.55-.07-.27.02-.69-.05-.98-.01-.06-.31-.51-.31-.55,0-.05.13-.09.13-.15.03-.29-.1-.73-.05-.98.02-.08.25-.21.27-.29.29-1.21,1.01-1.99,2.13-2.42v-.28s.88-.32.88-.32l1.48.07v-.28c.25-.12.41.1.48.12.12.02.3-.05.42-.02.16.04,1.24.79,1.38.99.02.03-.02.1,0,.14.2.31.38.48.32.9ZM120.46,30.93c-.05.01-.08.13-.13.15-.08.03-.19-.02-.28.01-.04.01-.49.46-.67.59-.34.24-.34.83-.29,1.21l.95.73c.12.03.54-.26.61-.38.22-.38.68-.83.79-1.16.04-.12-.09-.31.12-.43-.31-.11-.29-.7-.53-.75-.1-.02-.45,0-.56.03Z"/><path d="M101.2,29.65s-.03.15.01.21c.44.7,1.76,1.39,1.67,2.52h.28c.28,1.11,1.08,2.38,1.3,3.5.05.26,0,.58.04.84.06.28.97,1.83,1.23,2.19.1.14.32.26.44.4,0,.4-.37.61-.52.87-.14.23-.24.63-.38.86-.04.08-.14.14-.2.22l-.85-.1c-.19-.15-1.04-.9-1.17-.93-.18-.04-.49.06-.7.03-.05,0-.09-.13-.15-.13-1-.12-1.86-.09-2.84-.56-.28-.14-.41-.3-.51-.47-.13-.21-.34-.22-.57-.18.05-.23-.09-.24-.16-.34-.33-.52-.22-.54-.34-1.11-.01-.05-.13-.08-.15-.13-.1-.35.11-.54.11-.57,0-.17-.25-.65-.19-1.11.03-.26.24-.31.11-.71-.05-.14.24-1.08.36-1.28.22-.37.79-.59.65-1.09l.48-.16.33-.44-1.69-.06-.02-.42-.69.17c.03-.27-.18-.45-.44-.4l-.05-1.05c.13-.27.32-.18.48-.23.21-.07.28-.72.52-.87.26.1.51-.16.55-.17.25-.05,1.18-.11,1.4-.07.05,0,.72.31.86.38.1.05.19.22.29.27.11.06.48.1.5.12ZM101.03,34.86c-.9-.06-.43,1.02-.48,1.64l.38.61.78.1c.1-.25-.15-.43-.16-.48-.09-.37-.1-.9-.2-1.25-.03-.11-.37-.39-.31-.62Z"/><path d="M111.5,30.11v.28s.15-.04.22-.01c.24.09,1.16.63,1.24.85.04.12-.02.3.02.42.03.08.84.94,1.05,1.35.41.8.72,1.78.97,2.62.1.33.11.66.19.97,0,.04.23.13.16.41-.16.11-.48.62-.6.66-.25.08-.53,0-.47.44-.27.11-.41-.09-.5-.12-.09-.02-.2.04-.28.01-.06-.02-.09-.11-.15-.13-.11-.04-.23,0-.36-.19-.21-.3-.08-.48-.59-.67-.02-.33-.23-.69-.33-.97-.22-.63-.56-1.93-.96-2.48-.16-.22-1.01-.93-1.24-.85-.34.24-.74.42-.59.94.02.05.13.08.15.13.24.81.29,1.72.82,2.49l.05,1.05-1.03.47-.53.59c-.19-.29-.36-.2-.57-.25-.03,0-.5-.43-.51-.47-.03-.09.02-.21-.01-.28-.12-.23-.56-.78-.61-.95-.04-.16.01-.39-.03-.56-.17-.7-.58-1.64-.82-2.35-.09-.26-.29-.59-.31-.69-.04-.16.01-.39-.03-.56-.02-.07-.23-.2-.17-.55l.25-.64c.49.03.77-.07.67-.59.38.02.83-.09,1.19-.06.04,0,.25.24.5.12v-.28c.36-.16.62-.24,1.02-.33.05-.01.09-.14.13-.15s.09.13.15.13c.34.04.79-.1,1.12-.05.15.02.56.29.78.24Z"/><path d="M93.37,31.25l.35-.02.38.61c-.09,1.14.32,2.7.18,3.78-.04.29-.5.82-.09,1.13v.14c-.32.25-.3.54-.37.86-.01.05-.55.77-.59.8-.03.02-.1-.02-.14,0-.14.09-.51.44-.54.45-.09.03-.21-.02-.28.01-.09.04-.36.29-.41.3-.19.05-1.35.11-1.54.08-.05,0-.09-.12-.15-.13-.56-.17-1.59-.54-1.94-.96-.18-.22-.84-.99-.9-1.22-.04-.16.02-.41-.03-.56-.06-.19-.31-.41-.47-.96-.1-.35-.42-.97-.48-1.24-.07-.33,0-.77-.05-1.12l.68-.38.11-.71c.16.01.35-.05.49-.02.05,0,.09.13.15.13.3.04.55-.15.78.17.04.06.12.34.16.41.4.66.73,1.36.94,2.06.05.16-.02.4.03.56.01.05.13.08.15.13.03.08-.02.19.01.28.06.18.84.65,1.09.72l.47-.51c.06-.27.06-.58.1-.85,0-.05.13-.09.13-.15.04-.37-.02-1.46-.09-1.82-.01-.05-.13-.08-.15-.13-.07-.27-.02-.61-.32-.83l.38-.79.49-.02.81-.74c.25.22.69.04.66.53Z"/><path d="M72.86,15.17l.56-1,.5-1.42.28-.04c-.05-.55.23-1.24.56-1.5.29-.23.77-2.4,1.08-2.85l.28-.04c.02-.55.83-1.27,1.02-1.78.06-.16-.1-.19.3-.4.11-.06.29-.15.4-.2.13-.06.31.03.4-.2l.77.45.33-.19c-.06.28.3.33.35.45.05.11.01.3.06.42.02.05.14.07.16.12.06.18.31,1.03.3,1.09-.08.53-.18,1.42,0,1.98.26.81.12,2.5.23,3.51.13,1.28.55,2.7.42,3.91-.05.49-.11.71.02,1.13.11.34.04,1.47-.02,1.85,0,.07-.2.22-.08.44l-.44.42-1.14.45-.24-.67c-.16.04-.68-.11-.74-.25-.09-.2-.12-.51-.38-.65.21-.17.04-.37.06-.58.13-1.62.11-3.56-.05-5.24-.07-.72-.23-1.43-.31-2.15l-.49.57c-.41,1.12-.83,2.36-1.34,3.45-.11.23-.7.82-.71.95-.02.16.1.4.08.56-.01.12-.83,1.83-.97,2.12-.13.27-.41.55-.51.85-.38,0-.89.21-1.25.18-.05,0-.41-.21-.46-.22-.18-.01-.43.09-.62.09-.08-.41-.31-.69-.31-1.16,0-.36.01-.67,0-.99-.29-.28-.46-.72-.58-1.05-.39-1.1-.45-2.3-.76-3.29-.25-.8-.81-1.89-.8-2.58,0-.4-.19-.53-.24-.67-.4-1.19-.76-2.39-1.22-3.51-.02-.05-.14-.07-.16-.12-.1-.29.08-.9-.39-.72v.92c-.39,1.11-.57,2.4-.77,3.51-.27,1.52-.72,3.05-.88,4.66-.06.56-.06,1.18-.18,1.73-.12.58-.36,1.02-.47,1.63-.15.85-.3,1.69-.33,2.6,0,.06-.2.15-.09.37-.15.04-.34.02-.49.07-.05.02-.07.15-.12.16s-.1-.12-.16-.12c-.18,0-.38.09-.56.08-.05,0-.27-.21-.51-.07-.06-.19-.02-.47-.09-.62-.04-.09-.44-.26-.48-.36-.07-.15-.16-.9-.16-1.11-.02-.83.25-2.49.51-3.33.28-.92.13-2.04.71-2.94.12-2.01.7-3.89,1-5.81.24-1.53.29-2.95.63-4.48.22-1,.23-1.94.43-2.9.02-.09.2-.15.09-.37.25-.14.51.11.65.05.05-.02.07-.14.12-.16.52-.2,1.09.13,1.39-.2l.87.65c.04.07,0,.2.04.28.4.8.75,1.69,1.08,2.54,1.36,3.48,2.39,7.17,3.42,10.84l.41.86Z"/><path d="M102.95,20.31c.16,0,.34-.08.49-.07.63.03,1.38.22,2.02.27.59.05.63.1,1.17.26.08.02.18-.05.28-.04.24.03.33.5.32.73-.01.34-.17.94-.24,1.31-.02.12.09.42-.14.52-.14.06-1.06.19-1.25.18-.05,0-.1-.11-.16-.12-.55-.06-1.05-.11-1.59-.2-.63-.1-1.7-.47-2.16-.25-.38.18-1.38-.38-1.77-.45-.09-.02-.23.05-.35.05l-.77-1.38c.23-.19,0-.48.04-.71,0-.04.34-.47.42-.56.38-.42,1.15-1.15,1.62-1.51.29-.22.5-.5.5-.92l.28-.04-.04-.28c.27.02.35-.23.51-.43-.01-.29-.25-.25-.4-.3-.31-.09-.35-.03-.58-.06-.48-.06-1.52-.78-2.11-.83-.14-.01-.33.07-.49.07l-.55-.84c-.22-.59.49-.76.23-1.38.45.03.56-.38.82-.69.22.25.59-.02.85.02.07,0,.21.19.32.24.56.27.56.32,1.19.39,1.19.14,2.14.79,3.16,1.24.44.2.38.68.5.99.02.05.2.07.18.26,0,.06-.11.1-.12.16-.01.17.09.39.08.56,0,.05-.26.81-.3.89-.29.6-1.04,1.47-1.4,2.05-.18.29-.47.54-.58.86Z"/><path d="M92.98,15.09c-.24.06-.54.04-.76.11-.05.02-.09.23-.33.19l-.29.96c-.27,1.23-.17,2.4-.33,3.59-.04.3-.19.75-.02.85l-.05.64c-.15.04-.35.02-.49.07-.05.02-.07.14-.12.16-.12.04-.44.09-.56.08-.05,0-.09-.1-.16-.12-.08-.02-.31,0-.38-.16-.17-.38-.28-.47-.54-.77-.18-.21-.33-.44-.52-.63l-.04-.28c.23-.25,0-.65,0-.99,0-.39.19-.95.24-1.31.08-.67.06-1.37.13-2,.03-.24.38-.67.29-.96l.28-.04c-.03-.48.58-.96.97-1.13l-.04-.28c.24.03.42-.28.58-.37.07-.04.19,0,.28-.04.05-.02.07-.14.12-.16.25-.08.97-.18,1.25-.18.05,0,.1.12.16.12.17,0,.39-.09.56-.08.28.02.96.52,1.23.67.03.02.11-.04.14-.02.16.09.43.29.56.42.04.04.5.59.52.63.07.19.03.5.1.69.02.05.3.31.34.38.63,1.22.62,2.71.31,4.07.21.12.27.56.26.81-.01.49-.15.97-.33,1.61-.02.09.1.41-.14.52-.32.14-.52-.06-.58-.06-.32,0-.59,0-.85-.02-.3-.01-.53.2-.79-.1-.02-.03,0-.1-.02-.14-.04-.05-.13-.07-.16-.12-.06-.1.03-.32-.2-.4l.04-.71c.34-.84,0-1.91.01-2.84,0-.19.03-.47.04-.71,0-.05.11-.1.12-.16.02-.19-.35-1.01-.46-1.21-.09-.17-.39-.34-.37-.58Z"/><path d="M85.2,13.24c0,.31.11.43.37.58l-.08.44c.51.69.55,1.62.5,2.48-.02.3-.12.86-.12,1.15,0,.26.22.8-.08.93-.16.07-.88.15-1.11.16-.19,0-.78-.11-1.01-.14-.1-.01-.23.05-.35.05.07-.27-.2-.43-.21-.47-.06-.21-.17-.91-.16-1.11,0-.05.21-.41.22-.46.04-.6-.39-1.67-.32-2.22,0-.03.16-.29.22-.46.11-.31.33-.64.29-.96.25-.14.43.06.51.07.15.02.52.06.58.06.24,0,.52-.1.76-.11Z"/><path d="M83.93,7.47c-.07.41.56.34.65.54l.14.97-1.25,1.67-.28.04c-.3-.15-.76-.35-1.01-.63-.09-.1-.17-.43-.36-.52l-.04-1.27.79-.89c.34.31.57.43,1.03.28.05-.02.09-.23.33-.19Z"/></g></svg></a>
+    <h1>Pattern <span>Tool</span></h1>
+    <p>點陣圖樣生成器 v2.1</p>
   </div>
 
   <!-- MAIN TOOLS -->
@@ -478,14 +510,14 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
   <div class="section">
     <div class="color-row">
       <label>形狀顏色</label>
-      <input type="color" id="shape-color" value="#ff4713">
+      <input type="color" id="shape-color" value="#1b52dd">
     </div>
     <div id="brush-width-row" class="slider-row" style="display:none">
       <div class="row-top"><label>筆刷粗細</label><span class="slider-val" id="brush-width-val">20</span></div>
       <input type="range" id="brush-width" min="4" max="120" value="20" oninput="brushWidth=+this.value;document.getElementById('brush-width-val').textContent=this.value">
     </div>
     <div id="pen-hint-row" style="display:none;font-size:9px;color:var(--muted);line-height:1.6;margin-bottom:8px;">
-      點擊放錨點<br>拖曳拉曲線手柄<br>點第一個錨點閉合<br>Enter / 雙擊 完成開放路徑
+      點一下＝尖角點　拖曳＝平滑曲線<br>拖曳中按 Alt＝折斷把手<br>畫到一半可直接拖藍色把手（Alt＝只動單邊）<br>Cmd＋拖已放的點＝移動它<br>點最後一點＝收掉把手<br>點起點閉合，按住拖曳拉閉合曲線<br>Enter / 雙擊 完成開放路徑<br>Backspace / Cmd+Z 退回上一點<br>畫完：拖線段拉彎、拖方點移動<br>雙擊錨點＝尖角／平滑切換
     </div>
     <div class="upload-area" onclick="document.getElementById('img-upload').click()">
       <input type="file" id="img-upload" accept="image/*" onchange="handleImageUpload(event)">
@@ -541,7 +573,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
 
     <div class="color-row">
       <label>空心邊框色</label>
-      <input type="color" id="dot-border-color" value="#cccccc" oninput="dotBorderColor=this.value;render()">
+      <input type="color" id="dot-border-color" value="#d6e6f6" oninput="dotBorderColor=this.value;render()">
     </div>
 
     <div class="slider-row">
@@ -557,14 +589,14 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
     <div style="margin-top:4px;border-top:1px solid var(--border);padding-top:10px;">
       <div class="section-label" style="margin-bottom:6px;">填色模式</div>
       <div style="display:flex;gap:6px;">
-        <button class="fill-mode-btn active" id="btn-sample" onclick="setFillMode('sample')" style="flex:1;padding:8px 4px;background:var(--bg);border:1px solid var(--accent-y);color:var(--accent-y);font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;letter-spacing:0.05em;">
+        <button class="fill-mode-btn active" id="btn-sample" onclick="setFillMode('sample')" style="flex:1;padding:8px 4px;background:var(--bg);border:1px solid var(--accent-y);color:var(--accent-y);font-family:inherit;font-size:11px;border-radius:8px;cursor:pointer;letter-spacing:0.05em;">
           ● 全填色
         </button>
-        <button class="fill-mode-btn" id="btn-clip" onclick="setFillMode('clip')" style="flex:1;padding:8px 4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;letter-spacing:0.05em;">
+        <button class="fill-mode-btn" id="btn-clip" onclick="setFillMode('clip')" style="flex:1;padding:8px 4px;background:var(--bg);border:1px solid var(--border);color:var(--muted);font-family:inherit;font-size:11px;border-radius:8px;cursor:pointer;letter-spacing:0.05em;">
           ◐ 切齊邊緣
         </button>
       </div>
-      <div style="font-size:9px;color:var(--muted);margin-top:6px;line-height:1.5">
+      <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5">
         切齊：點被形狀邊緣截斷<br>全填：點心在內就整顆填
       </div>
     </div>
@@ -578,13 +610,13 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
     </div>
     <div class="swatch-row">
       <div class="swatch" style="background:#ffffff" onclick="setBg('#ffffff')"></div>
-      <div class="swatch" style="background:#0f0f0f" onclick="setBg('#0f0f0f')"></div>
-      <div class="swatch" style="background:#f5d800" onclick="setBg('#f5d800')"></div>
-      <div class="swatch" style="background:#1b5fff" onclick="setBg('#1b5fff')"></div>
-      <div class="swatch" style="background:#ff4713" onclick="setBg('#ff4713')"></div>
-      <div class="swatch" style="background:#3ebf2f" onclick="setBg('#3ebf2f')"></div>
-      <div class="swatch" style="background:#f5f0e8" onclick="setBg('#f5f0e8')"></div>
-      <div class="swatch" style="background:#1a0a2e" onclick="setBg('#1a0a2e')"></div>
+      <div class="swatch" style="background:#f9f5f2" onclick="setBg('#f9f5f2')"></div>
+      <div class="swatch" style="background:#ebe4dc" onclick="setBg('#ebe4dc')"></div>
+      <div class="swatch" style="background:#d6e6f6" onclick="setBg('#d6e6f6')"></div>
+      <div class="swatch" style="background:#e8ee58" onclick="setBg('#e8ee58')"></div>
+      <div class="swatch" style="background:#2185e3" onclick="setBg('#2185e3')"></div>
+      <div class="swatch" style="background:#1b52dd" onclick="setBg('#1b52dd')"></div>
+      <div class="swatch" style="background:#0a1a2b" onclick="setBg('#0a1a2b')"></div>
     </div>
   </div>
 
@@ -600,7 +632,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
 
   <div class="section">
     <button class="action-btn export" onclick="exportPNG()">↓ 匯出 PNG</button>
-    <button class="action-btn export" onclick="exportSVG()" style="border-color:#7b61ff;color:#7b61ff;" onmouseover="this.style.background='#0d0a1f'" onmouseout="this.style.background=''">↓ 匯出 SVG</button>
+    <button class="action-btn export ghost" onclick="exportSVG()">↓ 匯出 SVG</button>
     <button class="action-btn danger" onclick="clearAll()">✕ 清除全部</button>
   </div>
 </div>
@@ -609,7 +641,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
 <div id="canvas-wrap">
   <div id="canvas-bg"></div>
   <canvas id="main-canvas"></canvas>
-  <div id="drag-hint">點擊拖曳繪製形狀 · 選取後可拖拉角落控點縮放 · 滾輪縮放畫布</div>
+  <div id="drag-hint">點擊拖曳繪製形狀 · Alt 拖曳複製 · Cmd+D 原地複製 · 滾輪縮放畫布</div>
   <div class="hint-badge" id="mode-badge" style="display:none"></div>
 
   <!-- Zoom controls -->
@@ -624,11 +656,11 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
   <!-- Text editor overlay -->
   <div id="text-editor" style="display:none;position:fixed;pointer-events:all;z-index:9999;">
     <input id="text-input" autocomplete="off" spellcheck="false"
-      style="background:transparent;border:none;outline:2px solid var(--accent-y);outline-offset:4px;
-             color:var(--text);caret-color:var(--accent-y);
+      style="background:transparent;border:none;outline:2px solid var(--accent);outline-offset:4px;
+             color:var(--text);caret-color:var(--accent);
              font-family:'Bebas Neue',sans-serif;font-size:48px;
              min-width:60px;width:auto;padding:2px 4px;letter-spacing:0.05em;
-             text-shadow:0 0 8px #0008;">
+             ">
   </div>
 </div>
 
@@ -636,7 +668,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
 <div id="right-panel">
   <div class="section">
     <div class="section-label">形狀圖層</div>
-    <div style="font-size:9px;color:var(--muted);line-height:1.5;">拖拉移動順序 · × 刪除</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.5;">拖拉移動順序 · × 刪除</div>
   </div>
 
   <div id="shape-list"></div>
@@ -676,7 +708,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
         <label>字型</label>
         <select id="sel-fontfamily" onchange="updateTextProp('fontFamily',this.value)"
           style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);
-                 font-family:'DM Mono',monospace;font-size:10px;padding:3px;">
+                 font-family:inherit;font-size:12px;padding:3px;">
           <option value="Bebas Neue">Bebas Neue</option>
           <option value="Anton">Anton</option>
           <option value="Oswald">Oswald</option>
@@ -699,6 +731,11 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
       <button class="action-btn" onclick="editTextContent()" style="margin-bottom:4px">✏ 編輯文字內容</button>
     </div>
 
+    <!-- Pen-only controls -->
+    <div id="pen-controls" style="display:none;margin-top:6px;border-top:1px solid var(--border);padding-top:10px;">
+      <button class="action-btn" onclick="enterPenEdit(selectedId)" style="margin-bottom:4px">✎ 編輯錨點（或雙擊形狀）</button>
+    </div>
+
     <!-- Image-only controls -->
     <div id="img-controls" style="display:none;margin-top:6px;border-top:1px solid var(--border);padding-top:10px;">
       <div class="section-label" style="margin-bottom:8px;">圖片顯示方式</div>
@@ -708,7 +745,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
             style="margin-top:2px;accent-color:var(--accent-y)">
           <span style="font-size:10px;line-height:1.5">
             <span style="color:var(--accent-y)">● 點點化（預設）</span><br>
-            <span style="color:var(--muted);font-size:9px">每顆點從照片取樣顏色</span>
+            <span style="color:var(--muted);font-size:11px">每顆點從照片取樣顏色</span>
           </span>
         </label>
         <label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;">
@@ -716,7 +753,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
             style="margin-top:2px;accent-color:var(--accent-y)">
           <span style="font-size:10px;line-height:1.5">
             <span style="color:var(--text)">○ 原圖點點</span><br>
-            <span style="color:var(--muted);font-size:9px">照片完整顯示在點點裡</span>
+            <span style="color:var(--muted);font-size:11px">照片完整顯示在點點裡</span>
           </span>
         </label>
         <label style="display:flex;align-items:flex-start;gap:6px;cursor:pointer;">
@@ -724,7 +761,7 @@ input[type="checkbox"] { accent-color: var(--accent-y); cursor: pointer; }
             style="margin-top:2px;accent-color:var(--accent-y)">
           <span style="font-size:10px;line-height:1.5">
             <span style="color:var(--text)">◼ 純色剪影</span><br>
-            <span style="color:var(--muted);font-size:9px">圖片輪廓填成單一顏色</span>
+            <span style="color:var(--muted);font-size:11px">圖片輪廓填成單一顏色</span>
           </span>
         </label>
       </div>
@@ -751,7 +788,7 @@ let selectedId = null;
 let activeTool = 'ellipse';
 let dotRadius = 6;
 let dotSpacing = 18;
-let dotBorderColor = '#cccccc';
+let dotBorderColor = '#d6e6f6';
 let dotBorderWidth = 1;
 let dotShape = 'circle';
 let bgColor = '#ffffff';
@@ -772,6 +809,11 @@ let pendingShape = null;
 let resizeHandle = null;
 let resizeOrigin = { x: 0, y: 0 };
 let resizeInitShape = null;
+let editMoved = false;       // 拖曳/縮放是否真的動到（動了才記 undo）
+let rotateStart = null;      // { angle, rotation }：旋轉開始時的游標角度與形狀角度
+let dragDup = null;          // Alt 拖曳複製：{ originalId }；沒拖動就放開會取消複製
+let dragStartPos = null;     // 拖曳起點（Shift 鎖水平/垂直用）
+let dragStartShape = null;   // 拖曳起點時形狀的位置
 let brushWidth = 20;
 let brushPoints = [];        // raw points during brush stroke
 
@@ -780,6 +822,12 @@ let penAnchors = [];         // [{x, y, cpIn:[dx,dy], cpOut:[dx,dy]}] absolute c
 let penMousePos = null;      // current mouse pos for preview ghost
 let penDragStart = null;     // position where mousedown happened (for handle drag)
 let penIsDown = false;       // mouse button held while placing anchor
+let penDragKind = 'new';     // 'new' 放新錨點 | 'close' 在第一個錨點閉合 | 'last' 在最後錨點重設出口把手
+let penAltIn = null;         // 拖曳中按下 Alt 時凍結的入口把手（折斷把手）
+let penEditTarget = null;    // 繪製中回頭改已放的點：{ i, key: 'cpIn'|'cpOut'|'anchor', smooth }
+let penEditId = null;        // 正在編輯錨點的鋼筆形狀 id
+let penEditDrag = null;      // { kind: 'anchor'|'in'|'out'|'pull', i }
+let penEditSel = null;       // 目前選中的錨點 index（Delete 用）
 let panStart = { x: 0, y: 0 }; // for middle-mouse/space panning
 let spaceDown = false;
 
@@ -789,17 +837,38 @@ const HANDLE_R = 7;
 let undoStack = [];
 let redoStack = [];
 
+// coalesceKey: 連續的同一種編輯（拖滑桿、連按方向鍵、滾輪縮放）只記一步
+let coalesceKey = null;
+
 function pushUndo() {
   undoStack.push(JSON.stringify(shapes));
   if (undoStack.length > 50) undoStack.shift();
   redoStack = [];
+  coalesceKey = null;
+}
+
+// 同一個 key 連續呼叫時只在第一次存快照
+function checkpoint(key) {
+  if (coalesceKey === key) return;
+  pushUndo();
+  coalesceKey = key;
+}
+
+// 滑桿放開、色票關閉時結束這一段編輯，下次再改就是新的一步
+document.addEventListener('change', () => { coalesceKey = null; }, true);
+
+// 還原後 id 計數器不能比現有形狀小，否則新形狀會撞號
+function syncShapeCounter() {
+  shapes.forEach(s => { if (s.id > shapeCounter) shapeCounter = s.id; });
 }
 
 function undo() {
   if (!undoStack.length) return;
   redoStack.push(JSON.stringify(shapes));
   shapes = JSON.parse(undoStack.pop());
-  selectedId = null;
+  coalesceKey = null;
+  syncShapeCounter();
+  if (!shapes.some(s => s.id === selectedId)) selectedId = null;
   updateShapeList(); updateRightPanel(); render();
 }
 
@@ -807,7 +876,9 @@ function redo() {
   if (!redoStack.length) return;
   undoStack.push(JSON.stringify(shapes));
   shapes = JSON.parse(redoStack.pop());
-  selectedId = null;
+  coalesceKey = null;
+  syncShapeCounter();
+  if (!shapes.some(s => s.id === selectedId)) selectedId = null;
   updateShapeList(); updateRightPanel(); render();
 }
 
@@ -852,6 +923,11 @@ function render() {
   fillMode === 'clip' ? renderClip() : renderSample();
   if (pendingShape && (mode === 'drawing' || mode === 'brushing')) drawPendingOutline(ctx, pendingShape);
   if (mode === 'penning') drawPenPreview(ctx);
+  if (penEditId !== null) {
+    const s = shapes.find(sh => sh.id === penEditId);
+    if (s && s.type === 'pen') { drawPenEditUI(ctx, s); return; }
+    penEditId = null; showBadge('');   // 形狀被刪除或 undo 掉了
+  }
   if (selectedId !== null) {
     const s = shapes.find(sh => sh.id === selectedId);
     if (s) drawSelectionUI(ctx, s);
@@ -881,17 +957,13 @@ function renderSample() {
 
   function flushBatch() {
     if (!batchShapes.length) return;
-    offCtx.clearRect(0, 0, W, H);
-    batchShapes.forEach(s => drawShapeToCtx(offCtx, s));
-    if (pendingShape && !batchShapes.includes(pendingShape)) {
-      // pendingShape is always non-image
-    }
-    const imgData = offCtx.getImageData(0, 0, W, H).data;
+    const imgData = rasterize(batchShapes, W, H, false);
+    const cov = coverageData(batchShapes, W, H);
     for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing) {
       for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing) {
-        const col = sampleDot(imgData, W, H, gx, gy);
+        const col = sampleDotOp(imgData, cov, W, H, gx, gy);
         if (col) {
-          ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+          ctx.fillStyle = dotColor(col);
           fillDot(ctx, gx, gy, dotRadius);
         }
       }
@@ -933,44 +1005,13 @@ function renderClip() {
   allShapes.forEach(s => {
     if (s.type === 'image') {
       if (s.imageMode === 'mask' || s.maskMode) { drawMaskImage(s); return; }
-      if (s.imageMode === 'silhouette') {
-        // silhouette: same offscreen-sampling approach as brush
-        const tmp = document.createElement('canvas');
-        tmp.width = W; tmp.height = H;
-        drawShapeToCtx(tmp.getContext('2d'), s);
-        const data = tmp.getContext('2d').getImageData(0, 0, W, H).data;
-        ctx.save();
-        ctx.globalAlpha = (s.opacity ?? 100) / 100;
-        for (let gy = dotSpacing/2; gy < H; gy += dotSpacing)
-          for (let gx = dotSpacing/2; gx < W; gx += dotSpacing) {
-            const col = sampleDot(data, W, H, gx, gy);
-            if (col) { ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; fillDot(ctx, gx, gy, dotRadius); }
-          }
-        ctx.restore();
-        return;
-      }
+      if (s.imageMode === 'silhouette') { renderMaskedClip(s, s.silhouetteColor || '#000000'); return; }
       renderImageDots(s);
       return;
     }
 
-    // Brush can't be expressed as a clip path (it's a stroke, not a fill).
-    // Fall back to offscreen sampling so it respects stroke shape correctly.
-    if (s.type === 'brush') {
-      const tmp = document.createElement('canvas');
-      tmp.width = W; tmp.height = H;
-      const tc = tmp.getContext('2d');
-      drawShapeToCtx(tc, s);
-      const data = tc.getImageData(0, 0, W, H).data;
-      ctx.save();
-      ctx.globalAlpha = (s.opacity ?? 100) / 100;
-      for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing)
-        for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing) {
-          const col = sampleDot(data, W, H, gx, gy);
-          if (col) { ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; fillDot(ctx, gx, gy, dotRadius); }
-        }
-      ctx.restore();
-      return;
-    }
+    // 筆刷是線、文字是字形，都沒辦法用幾何 clip path 表達 → 改用像素遮罩切齊
+    if (s.type === 'brush' || s.type === 'text') { renderMaskedClip(s, s.color); return; }
 
     ctx.save();
     ctx.beginPath();
@@ -985,6 +1026,25 @@ function renderClip() {
 
     ctx.restore();
   });
+}
+
+// 切齊模式（像素遮罩版）：先畫滿格點，再用形狀本身的像素當遮罩裁掉
+// 給文字、筆刷、剪影圖片這種不能變成幾何 clip path 的形狀用
+function renderMaskedClip(s, color) {
+  const W = canvas.width, H = canvas.height;
+  const tmp = document.createElement('canvas');
+  tmp.width = W; tmp.height = H;
+  const tc = tmp.getContext('2d');
+  tc.fillStyle = color;
+  for (let gy = dotSpacing / 2; gy < H; gy += dotSpacing)
+    for (let gx = dotSpacing / 2; gx < W; gx += dotSpacing)
+      fillDot(tc, gx, gy, dotRadius);
+  tc.globalCompositeOperation = 'destination-in';
+  drawShapeToCtx(tc, { ...s, opacity: 100 });
+  ctx.save();
+  ctx.globalAlpha = (s.opacity ?? 100) / 100;
+  ctx.drawImage(tmp, 0, 0);
+  ctx.restore();
 }
 
 // Build clip path for a shape
@@ -1035,6 +1095,8 @@ function buildShapeClipPath(c, shape) {
       const hw = shapeHW(shape);
       c.rect(-hw.w, -hw.h, hw.w * 2, hw.h * 2); break;
     }
+    case 'image':
+      c.rect(-shape.w / 2, -shape.h / 2, shape.w, shape.h); break;
   }
   c.restore();
 }
@@ -1042,11 +1104,8 @@ function buildShapeClipPath(c, shape) {
 // Render image dots (sampling mode, z-correct)
 function renderImageDots(s) {
   if (!loadedImages[s.imgId] || s.maskMode) return;
-  const tmp = document.createElement('canvas');
-  tmp.width = canvas.width; tmp.height = canvas.height;
-  const tc = tmp.getContext('2d');
-  drawShapeToCtx(tc, s);
-  const data = tc.getImageData(0, 0, tmp.width, tmp.height).data;
+  const data = rasterize([s], canvas.width, canvas.height, false);
+  const cov = coverageData([s], canvas.width, canvas.height);
 
   ctx.save();
   if (fillMode === 'clip') {
@@ -1056,9 +1115,9 @@ function renderImageDots(s) {
   }
   for (let gy = dotSpacing / 2; gy < canvas.height; gy += dotSpacing) {
     for (let gx = dotSpacing / 2; gx < canvas.width; gx += dotSpacing) {
-      const col = sampleDot(data, canvas.width, canvas.height, gx, gy);
+      const col = sampleDotOp(data, cov, canvas.width, canvas.height, gx, gy);
       if (col) {
-        ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+        ctx.fillStyle = dotColor(col);
         fillDot(ctx, gx, gy, dotRadius);
       }
     }
@@ -1094,8 +1153,36 @@ function sampleDot(imgData, W, H, gx, gy) {
   const x = Math.round(gx), y = Math.round(gy);
   if (x < 0 || x >= W || y < 0 || y >= H) return null;
   const idx = (y * W + x) * 4;
-  if (imgData[idx + 3] > 20) return [imgData[idx], imgData[idx + 1], imgData[idx + 2]];
+  if (imgData[idx + 3] > 20) return [imgData[idx], imgData[idx + 1], imgData[idx + 2], imgData[idx + 3]];
   return null;
+}
+
+// 「覆蓋圖」：同一批形狀全部以 100% 不透明畫出，用來判斷點心有沒有落在形狀內
+// 反鋸齒邊緣在這張圖上 alpha 也會偏低，所以用 顏色圖alpha ÷ 覆蓋圖alpha 抵銷，
+// 得到的才是使用者設定的透明度，邊緣點不會變淡
+// 顏色圖和覆蓋圖都用這個函式產生：兩張必須走同一種繪圖路徑（CPU），反鋸齒才會一致
+function rasterize(list, W, H, opaque) {
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const cc = c.getContext('2d', { willReadFrequently: true });
+  list.forEach(s => drawShapeToCtx(cc, opaque ? { ...s, opacity: 100 } : s));
+  return cc.getImageData(0, 0, W, H).data;
+}
+function coverageData(list, W, H) { return rasterize(list, W, H, true); }
+
+function sampleDotOp(colData, covData, W, H, gx, gy) {
+  const x = Math.round(gx), y = Math.round(gy);
+  if (x < 0 || x >= W || y < 0 || y >= H) return null;
+  const i = (y * W + x) * 4;
+  if (covData[i + 3] <= 20) return null;
+  const a = Math.min(255, Math.round(colData[i + 3] / covData[i + 3] * 255));
+  return [colData[i], colData[i + 1], colData[i + 2], a];
+}
+
+// 取樣到的 alpha 就是形狀的透明度（含重疊混色），直接帶進點的顏色
+function dotColor(col) {
+  const a = col[3] >= 250 ? 1 : Math.round(col[3] / 255 * 100) / 100;
+  return `rgba(${col[0]},${col[1]},${col[2]},${a})`;
 }
 
 // ─── DOT HELPERS ──────────────────────────────────────────
@@ -1315,7 +1402,7 @@ function drawPendingOutline(c, shape) {
     return;
   }
   c.save();
-  c.strokeStyle = '#f5d80088';
+  c.strokeStyle = '#1b52dd88';
   c.lineWidth = 1;
   c.setLineDash([4, 4]);
   c.translate(shape.x, shape.y);
@@ -1343,24 +1430,53 @@ function getHandles(s) {
   }));
 }
 
+// 旋轉控點：選取框上緣中央往上延伸一段
+function rotateKnob(s) {
+  const hw = shapeHW(s), k = uiScale();
+  return {
+    top: toWorld(s, { x: 0, y: -hw.h - 4 }),
+    knob: toWorld(s, { x: 0, y: -hw.h - 4 - 26 * k })
+  };
+}
+
 function drawSelectionUI(c, s) {
+  if (s.type === 'pen') {
+    const k = uiScale(), r = 3.5 * k;
+    s.anchors.forEach(a => {
+      const w = toWorld(s, a);
+      c.fillStyle = '#ffffff';
+      c.strokeStyle = '#1b52dd';
+      c.lineWidth = 1.5 * k;
+      c.fillRect(w.x - r, w.y - r, r * 2, r * 2);
+      c.strokeRect(w.x - r, w.y - r, r * 2, r * 2);
+    });
+  }
   const hw = shapeHW(s);
   c.save();
   c.translate(s.x, s.y);
   c.rotate((s.rotation || 0) * Math.PI / 180);
-  c.strokeStyle = '#f5d800';
+  c.strokeStyle = '#1b52dd';
   c.lineWidth = 1.5;
   c.setLineDash([4, 4]);
   c.strokeRect(-hw.w - 4, -hw.h - 4, (hw.w + 4) * 2, (hw.h + 4) * 2);
   c.setLineDash([]);
   c.restore();
 
+  // 旋轉控點
+  const rk = rotateKnob(s), k = uiScale();
+  c.strokeStyle = '#1b52dd';
+  c.lineWidth = 1.2 * k;
+  c.beginPath(); c.moveTo(rk.top.x, rk.top.y); c.lineTo(rk.knob.x, rk.knob.y); c.stroke();
+  c.beginPath(); c.arc(rk.knob.x, rk.knob.y, 6 * k, 0, Math.PI * 2);
+  c.fillStyle = '#ffffff'; c.fill();
+  c.lineWidth = 2 * k; c.stroke();
+
   getHandles(s).forEach(h => {
     c.beginPath();
-    c.arc(h.x, h.y, HANDLE_R, 0, Math.PI * 2);
-    c.fillStyle = '#f5d800';
+    c.arc(h.x, h.y, HANDLE_R * uiScale(), 0, Math.PI * 2);
+    c.fillStyle = '#1b52dd';
     c.fill();
-    c.strokeStyle = '#0f0f0f';
+    c.strokeStyle = '#ffffff';
     c.lineWidth = 1.5;
     c.stroke();
   });
@@ -1411,11 +1527,26 @@ function getHandleAt(pos) {
   if (selectedId === null) return null;
   const s = shapes.find(sh => sh.id === selectedId);
   if (!s) return null;
+  const k = uiScale();
   for (const h of getHandles(s)) {
-    if (Math.hypot(pos.x - h.x, pos.y - h.y) <= HANDLE_R + 3) return h.name;
+    if (Math.hypot(pos.x - h.x, pos.y - h.y) <= (HANDLE_R + 3) * k) return h.name;
+  }
+  // 頂端的旋轉控點
+  const rk = rotateKnob(s).knob;
+  if (Math.hypot(pos.x - rk.x, pos.y - rk.y) <= 10 * k) return 'rotate';
+  // Illustrator 式：游標在角落控點「外側」一小圈也能旋轉
+  const hw = shapeHW(s), p = toLocal(s, pos);
+  const outside = Math.abs(p.x) > hw.w + 4 || Math.abs(p.y) > hw.h + 4;
+  if (outside) {
+    for (const h of getHandles(s)) {
+      if (Math.hypot(pos.x - h.x, pos.y - h.y) <= 24 * k) return 'rotate';
+    }
   }
   return null;
 }
+
+// 旋轉游標（彎箭頭）
+const ROTATE_CURSOR = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M6 14a7 7 0 1 0 2-7" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><path d="M6 14a7 7 0 1 0 2-7" fill="none" stroke="#0a1a2b" stroke-width="1.8" stroke-linecap="round"/><path d="M4 4l5 3-5 3z" fill="#0a1a2b" stroke="white" stroke-width="1"/></svg>')}") 12 12, crosshair`;
 
 // ─── BLOB ─────────────────────────────────────────────────
 function drawBlob(c, cx, cy, r, seed) {
@@ -1458,6 +1589,48 @@ function simplifyPath(pts, tolerance = 3) {
   return result;
 }
 
+// ─── GEOMETRY HELPERS ─────────────────────────────────────
+// 畫布被縮放時，控點在螢幕上維持固定大小
+function uiScale() {
+  const r = canvas.getBoundingClientRect();
+  return r.width ? canvas.width / r.width : 1;
+}
+// 世界座標 ↔ 形狀本地座標（含旋轉）
+function toLocal(s, pos) {
+  const dx = pos.x - s.x, dy = pos.y - s.y, a = -(s.rotation || 0) * Math.PI / 180;
+  return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+}
+function toWorld(s, p) {
+  const a = (s.rotation || 0) * Math.PI / 180;
+  return { x: s.x + p.x * Math.cos(a) - p.y * Math.sin(a), y: s.y + p.x * Math.sin(a) + p.y * Math.cos(a) };
+}
+
+// 讓錨點/筆刷點以外框中心為原點，選取框才會對齊形狀
+function recenterShape(s) {
+  const pts = s.type === 'pen' ? (s.anchors || []).map(a => [a.x, a.y]) : (s.points || []);
+  if (!pts.length) return;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  if (Math.abs(cx) < 0.01 && Math.abs(cy) < 0.01) return;
+  const w = toWorld(s, { x: cx, y: cy });
+  s.x = w.x; s.y = w.y;
+  if (s.type === 'pen') s.anchors.forEach(a => { a.x -= cx; a.y -= cy; });
+  else s.points = s.points.map(([x, y]) => [x - cx, y - cy]);
+}
+
+// 依初始狀態 init 把鋼筆/筆刷/路徑縮放 sx, sy 倍（以中心為基準）
+function scalePoints(s, init, sx, sy) {
+  if (s.type === 'pen') {
+    s.anchors = init.anchors.map(a => ({
+      x: a.x * sx, y: a.y * sy,
+      cpIn: [a.cpIn[0] * sx, a.cpIn[1] * sy],
+      cpOut: [a.cpOut[0] * sx, a.cpOut[1] * sy]
+    }));
+  } else {
+    s.points = init.points.map(([x, y]) => [x * sx, y * sy]);
+  }
+}
+
 // ─── PEN TOOL: FINALIZE & PREVIEW ────────────────────────
 function finalizePen(closed) {
   if (penAnchors.length < 2) {
@@ -1488,13 +1661,58 @@ function finalizePen(closed) {
   updateShapeList(); updateRightPanel(); render();
 }
 
+// 拖曳中的把手：出口 = 拖曳方向；入口 = 反方向（按過 Alt 就凍結不動）
+// 拖不到 2px 視為「點一下」= 尖角，沒有把手
+function penDragHandles(end) {
+  const d = [end.x - penDragStart.x, end.y - penDragStart.y];
+  if (Math.hypot(d[0], d[1]) < 2) return { moved: false, cpIn: [0, 0], cpOut: [0, 0] };
+  return { moved: true, cpOut: d, cpIn: penAltIn ? [...penAltIn] : [-d[0], -d[1]] };
+}
+
+// 放開滑鼠：依拖曳種類寫入錨點
+function commitPenDrag(end) {
+  if (penDragKind === 'handle' || penDragKind === 'anchor') {
+    penIsDown = false; penDragStart = null; penEditTarget = null;
+    render();
+    return;
+  }
+  const h = penDragHandles(end);
+  if (penDragKind === 'close') {
+    const first = penAnchors[0];
+    if (h.moved) {
+      // Illustrator：在起點拖曳 → 起點變平滑點；按 Alt 只改閉合那一段（入口把手）
+      if (penAltIn) first.cpIn = [-h.cpOut[0], -h.cpOut[1]];
+      else { first.cpOut = h.cpOut; first.cpIn = h.cpIn; }
+    }
+    penIsDown = false; penDragStart = null; penAltIn = null;
+    finalizePen(true);
+    return;
+  }
+  if (penDragKind === 'last') {
+    // 點最後一個錨點 → 收掉出口把手（下一段從直線開始）；拖曳 → 只重拉出口把手
+    penAnchors[penAnchors.length - 1].cpOut = h.moved ? h.cpOut : [0, 0];
+  } else {
+    penAnchors.push({ x: penDragStart.x, y: penDragStart.y, cpIn: h.cpIn, cpOut: h.cpOut });
+  }
+  penIsDown = false; penDragStart = null; penAltIn = null;
+  render();
+}
+
+// 繪製中退回上一個錨點；退到沒有錨點就取消這條路徑
+function popPenAnchor() {
+  penIsDown = false; penDragStart = null; penEditTarget = null;
+  penAnchors.pop();
+  if (!penAnchors.length) { mode = 'idle'; penMousePos = null; }
+  render();
+}
+
 function drawPenPreview(c) {
   if (!penAnchors.length) return;
   c.save();
 
   // Draw completed segments
   if (penAnchors.length >= 2) {
-    c.strokeStyle = '#f5d800cc';
+    c.strokeStyle = '#1b52ddcc';
     c.lineWidth = 1.5;
     c.setLineDash([]);
     c.beginPath();
@@ -1513,7 +1731,7 @@ function drawPenPreview(c) {
   // Ghost line: last anchor → current mouse
   if (penMousePos && !penIsDown) {
     const last = penAnchors[penAnchors.length - 1];
-    c.strokeStyle = '#f5d80066';
+    c.strokeStyle = '#1b52dd66';
     c.lineWidth = 1;
     c.setLineDash([4, 4]);
     c.beginPath();
@@ -1528,36 +1746,259 @@ function drawPenPreview(c) {
   }
 
   // Handle drag preview (while mouse held)
-  if (penIsDown && penDragStart && penMousePos) {
-    const dx = penMousePos.x - penDragStart.x;
-    const dy = penMousePos.y - penDragStart.y;
-    c.strokeStyle = '#3ebf2faa';
-    c.lineWidth = 1;
+  if (penIsDown && penDragStart && penMousePos && penDragKind !== 'handle' && penDragKind !== 'anchor') {
+    const h = penDragHandles(penMousePos);
+    const P = penDragStart;
+    const last = penAnchors[penAnchors.length - 1];
+    c.strokeStyle = '#1b52ddcc';
+    c.lineWidth = 1.5;
     c.setLineDash([]);
-    c.beginPath();
-    c.moveTo(penDragStart.x - dx, penDragStart.y - dy);
-    c.lineTo(penDragStart.x + dx, penDragStart.y + dy);
-    c.stroke();
-    [[dx, dy], [-dx, -dy]].forEach(([hx, hy]) => {
-      c.fillStyle = '#3ebf2f';
-      c.beginPath(); c.arc(penDragStart.x + hx, penDragStart.y + hy, 4, 0, Math.PI * 2); c.fill();
+    if (penDragKind === 'new' && last) {
+      c.beginPath();
+      c.moveTo(last.x, last.y);
+      c.bezierCurveTo(last.x + last.cpOut[0], last.y + last.cpOut[1], P.x + h.cpIn[0], P.y + h.cpIn[1], P.x, P.y);
+      c.stroke();
+    }
+    if (penDragKind === 'close' && last) {
+      const first = penAnchors[0];
+      const cin = h.moved ? (penAltIn ? [-h.cpOut[0], -h.cpOut[1]] : h.cpIn) : first.cpIn;
+      c.beginPath();
+      c.moveTo(last.x, last.y);
+      c.bezierCurveTo(last.x + last.cpOut[0], last.y + last.cpOut[1], first.x + cin[0], first.y + cin[1], first.x, first.y);
+      c.stroke();
+    }
+    // 把手
+    const hs = penDragKind === 'last' ? [h.cpOut] : [h.cpOut, penDragKind === 'close' && penAltIn ? [0, 0] : h.cpIn];
+    hs.forEach(([hx, hy]) => {
+      if (Math.hypot(hx, hy) < 1) return;
+      c.strokeStyle = '#2185e3aa';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(P.x, P.y); c.lineTo(P.x + hx, P.y + hy); c.stroke();
+      c.fillStyle = '#2185e3';
+      c.beginPath(); c.arc(P.x + hx, P.y + hy, 4 * uiScale(), 0, Math.PI * 2); c.fill();
     });
   }
+
+  // 已放好的錨點：顯示它們的把手，畫的過程就看得到曲線怎麼來的
+  penAnchors.forEach(a => {
+    [a.cpIn, a.cpOut].forEach(cp => {
+      if (Math.hypot(cp[0], cp[1]) < 1) return;
+      c.strokeStyle = '#2185e399';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(a.x + cp[0], a.y + cp[1]); c.stroke();
+      c.fillStyle = '#2185e3';
+      c.beginPath(); c.arc(a.x + cp[0], a.y + cp[1], 4 * uiScale(), 0, Math.PI * 2); c.fill();
+    });
+  });
 
   // Draw anchor points
   penAnchors.forEach((a, i) => {
     const isFirst = i === 0;
     const nearClose = isFirst && penMousePos && penAnchors.length >= 2 &&
-      Math.hypot(penMousePos.x - a.x, penMousePos.y - a.y) < 14;
-    c.fillStyle = nearClose ? '#ff4713' : (isFirst ? '#f5d800' : '#fff');
-    c.strokeStyle = '#0f0f0f';
+      Math.hypot(penMousePos.x - a.x, penMousePos.y - a.y) < 14 * uiScale();
+    c.fillStyle = nearClose ? '#d6412b' : (isFirst ? '#1b52dd' : '#fff');
+    c.strokeStyle = '#1b52dd';
     c.lineWidth = 1.5;
     c.setLineDash([]);
     c.beginPath();
-    c.arc(a.x, a.y, isFirst ? 6 : 4, 0, Math.PI * 2);
+    c.arc(a.x, a.y, (isFirst ? 6 : 4) * uiScale(), 0, Math.PI * 2);
     c.fill(); c.stroke();
   });
 
+  c.restore();
+}
+
+// ─── PEN EDIT MODE（畫完後編輯錨點）──────────────────────
+function showBadge(text) {
+  const b = document.getElementById('mode-badge');
+  b.textContent = text || '';
+  b.style.display = text ? '' : 'none';
+}
+
+function enterPenEdit(id) {
+  const s = shapes.find(sh => sh.id === id);
+  if (!s || s.type !== 'pen') return;
+  penEditId = id; selectedId = id; penEditSel = null; penEditDrag = null;
+  showBadge('編輯錨點 · 拖線段拉彎 · 拖錨點/把手 · Alt+拖把手只動單邊 · 雙擊錨點切換尖角/平滑 · Delete 刪錨點 · Esc 結束');
+  updateRightPanel(); render();
+}
+
+function exitPenEdit() {
+  if (penEditId === null) return;
+  const s = shapes.find(sh => sh.id === penEditId);
+  if (s) recenterShape(s);
+  penEditId = null; penEditSel = null; penEditDrag = null;
+  showBadge('');
+  render();
+}
+
+// 找滑鼠底下的錨點或手柄（錨點優先）
+function penEditHit(pos) {
+  const s = shapes.find(sh => sh.id === penEditId);
+  if (!s) return null;
+  const r = (HANDLE_R + 2) * uiScale();
+  for (let i = 0; i < s.anchors.length; i++) {
+    const a = s.anchors[i], w = toWorld(s, a);
+    if (Math.hypot(pos.x - w.x, pos.y - w.y) <= r) return { kind: 'anchor', i };
+  }
+  for (let i = 0; i < s.anchors.length; i++) {
+    const a = s.anchors[i];
+    for (const kind of ['out', 'in']) {
+      const cp = kind === 'out' ? a.cpOut : a.cpIn;
+      if (Math.hypot(cp[0], cp[1]) < 1) continue;
+      const w = toWorld(s, { x: a.x + cp[0], y: a.y + cp[1] });
+      if (Math.hypot(pos.x - w.x, pos.y - w.y) <= r) return { kind, i };
+    }
+  }
+  return null;
+}
+
+function bez(a, b, c, d, t) {
+  const u = 1 - t;
+  return u*u*u*a + 3*u*u*t*b + 3*u*t*t*c + t*t*t*d;
+}
+
+// 找滑鼠底下的線段（本地座標取樣 48 段）
+function penSegmentHit(s, pos) {
+  const p = toLocal(s, pos), A = s.anchors, n = A.length;
+  const segs = [];
+  for (let i = 0; i < n - 1; i++) segs.push([i, i + 1]);
+  if (s.closed && n > 2) segs.push([n - 1, 0]);
+  let best = null;
+  segs.forEach(([i, j]) => {
+    const a = A[i], b = A[j];
+    for (let k = 1; k < 48; k++) {
+      const t = k / 48;
+      const x = bez(a.x, a.x + a.cpOut[0], b.x + b.cpIn[0], b.x, t);
+      const y = bez(a.y, a.y + a.cpOut[1], b.y + b.cpIn[1], b.y, t);
+      const dist = Math.hypot(p.x - x, p.y - y);
+      if (!best || dist < best.dist) best = { dist, i, j, t };
+    }
+  });
+  if (!best || best.dist > 7 * uiScale()) return null;
+  return { kind: 'segment', i: best.i, j: best.j, t: best.t };
+}
+
+// 平滑錨點（兩把手共線）改了一邊後，另一邊跟著轉、長度不變
+function isSmooth(a) {
+  const l1 = Math.hypot(...a.cpIn), l2 = Math.hypot(...a.cpOut);
+  if (l1 < 1 || l2 < 1) return false;
+  return Math.abs(a.cpIn[0] * a.cpOut[1] - a.cpIn[1] * a.cpOut[0]) / (l1 * l2) < 0.03 &&
+         (a.cpIn[0] * a.cpOut[0] + a.cpIn[1] * a.cpOut[1]) < 0;
+}
+function alignOpposite(a, changed) {
+  const other = changed === 'cpOut' ? 'cpIn' : 'cpOut';
+  const d = a[changed], dl = Math.hypot(...d), len = Math.hypot(...a[other]);
+  if (dl < 1) return;
+  a[other] = [-d[0] / dl * len, -d[1] / dl * len];
+}
+
+// 開始拖線段時記下原始狀態
+function startSegmentDrag(s, h, pos) {
+  const a = s.anchors[h.i], b = s.anchors[h.j];
+  return { ...h, start: toLocal(s, pos), out0: [...a.cpOut], in0: [...b.cpIn], smoothA: isSmooth(a), smoothB: isSmooth(b) };
+}
+
+// 開始一次錨點編輯拖曳（錨點 / 把手 / 線段）
+function beginPenEditDrag(s, h, pos, altKey) {
+  if (h.kind === 'anchor') penEditSel = h.i;
+  if (h.kind === 'anchor' && altKey) penEditDrag = { kind: 'pull', i: h.i };
+  else if (h.kind === 'segment') penEditDrag = startSegmentDrag(s, h, pos);
+  else penEditDrag = h;
+  editMoved = false;
+  mode = 'penEditing';
+  render();
+}
+
+// 雙擊錨點：尖角 ↔ 平滑 切換。平滑時把手沿著前後錨點的方向自動長出來
+function toggleAnchorSmooth(s, i) {
+  const A = s.anchors, n = A.length, a = A[i];
+  if (Math.hypot(...a.cpIn) > 0.5 || Math.hypot(...a.cpOut) > 0.5) {
+    a.cpIn = [0, 0]; a.cpOut = [0, 0]; return;
+  }
+  const prev = i > 0 ? A[i - 1] : (s.closed ? A[n - 1] : null);
+  const next = i < n - 1 ? A[i + 1] : (s.closed ? A[0] : null);
+  const from = prev || a, to = next || a;
+  let dx = to.x - from.x, dy = to.y - from.y;
+  const dl = Math.hypot(dx, dy) || 1;
+  dx /= dl; dy /= dl;
+  const lp = prev ? Math.hypot(a.x - prev.x, a.y - prev.y) / 3 : 0;
+  const ln = next ? Math.hypot(next.x - a.x, next.y - a.y) / 3 : 0;
+  a.cpIn = [-dx * lp, -dy * lp];
+  a.cpOut = [dx * ln, dy * ln];
+}
+
+function dragPenEdit(pos, altKey) {
+  const s = shapes.find(sh => sh.id === penEditId);
+  if (!s || !penEditDrag) return;
+  if (!editMoved) { pushUndo(); editMoved = true; }
+  const p = toLocal(s, pos);
+  const a = s.anchors[penEditDrag.i];
+  if (!a) return;
+  const d = [p.x - a.x, p.y - a.y];
+  if (penEditDrag.kind === 'segment') {
+    // 拖線段把它拉彎：移動兩端把手，讓曲線上被抓的那一點跟著滑鼠走
+    const g = penEditDrag, b = s.anchors[g.j];
+    const t = Math.min(0.92, Math.max(0.08, g.t));
+    const dx = p.x - g.start.x, dy = p.y - g.start.y;
+    const alpha = 1 / (3 * t * (1 - t) * ((1 - t) * (1 - t) + t * t));
+    const w1 = alpha * (1 - t), w2 = alpha * t;
+    a.cpOut = [g.out0[0] + dx * w1, g.out0[1] + dy * w1];
+    b.cpIn  = [g.in0[0]  + dx * w2, g.in0[1]  + dy * w2];
+    if (g.smoothA) alignOpposite(a, 'cpOut');
+    if (g.smoothB) alignOpposite(b, 'cpIn');
+    render();
+    return;
+  }
+  switch (penEditDrag.kind) {
+    case 'anchor': a.x = p.x; a.y = p.y; break;
+    case 'pull':   a.cpOut = d; a.cpIn = [-d[0], -d[1]]; break;
+    case 'out':
+    case 'in': {
+      const own = penEditDrag.kind === 'out' ? 'cpOut' : 'cpIn';
+      const other = own === 'cpOut' ? 'cpIn' : 'cpOut';
+      a[own] = d;
+      if (!altKey) {
+        // 平滑錨點：另一邊手柄保持自己的長度，方向對齊
+        const len = Math.hypot(a[other][0], a[other][1]) || Math.hypot(d[0], d[1]);
+        const dl = Math.hypot(d[0], d[1]) || 1;
+        a[other] = [-d[0] / dl * len, -d[1] / dl * len];
+      }
+      break;
+    }
+  }
+  render();
+}
+
+function drawPenEditUI(c, s) {
+  const k = uiScale();
+  c.save();
+  c.translate(s.x, s.y);
+  c.rotate((s.rotation || 0) * Math.PI / 180);
+  // 路徑外框
+  c.beginPath();
+  buildShapeClipPath(c, { ...s, x: 0, y: 0, rotation: 0 });
+  c.strokeStyle = '#1b52dd';
+  c.lineWidth = 1.2 * k;
+  c.stroke();
+  s.anchors.forEach((a, i) => {
+    // 手柄
+    [a.cpIn, a.cpOut].forEach(cp => {
+      if (Math.hypot(cp[0], cp[1]) < 1) return;
+      c.strokeStyle = '#2185e3';
+      c.lineWidth = 1 * k;
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(a.x + cp[0], a.y + cp[1]); c.stroke();
+      c.fillStyle = '#2185e3';
+      c.beginPath(); c.arc(a.x + cp[0], a.y + cp[1], 4 * k, 0, Math.PI * 2); c.fill();
+    });
+    // 錨點（方形）
+    const r = 4.5 * k;
+    c.fillStyle = i === penEditSel ? '#1b52dd' : '#ffffff';
+    c.strokeStyle = '#1b52dd';
+    c.lineWidth = 1.5 * k;
+    c.fillRect(a.x - r, a.y - r, r * 2, r * 2);
+    c.strokeRect(a.x - r, a.y - r, r * 2, r * 2);
+  });
   c.restore();
 }
 
@@ -1604,7 +2045,30 @@ canvas.addEventListener('mousedown', e => {
   if (e.button === 1 || (e.button === 0 && spaceDown)) return; // handled above
   if (e.button !== 0) return;
 
+  coalesceKey = null;
   const pos = canvasPos(e);
+
+  // PEN EDIT MODE：先看有沒有點到錨點/手柄
+  if (penEditId !== null) {
+    const es = shapes.find(sh => sh.id === penEditId);
+    const h = es && (penEditHit(pos) || penSegmentHit(es, pos));
+    if (h) { beginPenEditDrag(es, h, pos, e.altKey); return; }
+    // 點在同一個形狀上 → 照常整個拖動；點到別處 → 結束編輯
+    const hit = hitTest(pos);
+    if (!hit || hit.id !== penEditId) exitPenEdit();
+  } else if (mode !== 'penning' && selectedId !== null) {
+    const sel = shapes.find(sh => sh.id === selectedId);
+    if (sel && sel.type === 'pen') {
+      penEditId = sel.id;              // 暫時設定，借用 penEditHit 判斷
+      const h = penEditHit(pos) || penSegmentHit(sel, pos);
+      penEditId = null;
+      if (h) {
+        enterPenEdit(sel.id);
+        beginPenEditDrag(sel, h, pos, e.altKey);
+        return;
+      }
+    }
+  }
 
   // TEXT TOOL
   if (activeTool === 'text') {
@@ -1643,27 +2107,70 @@ canvas.addEventListener('mousedown', e => {
       mode = 'penning';
       penAnchors = [];
     }
-    // Check if clicking near first anchor → close path
-    if (penAnchors.length >= 2) {
-      const first = penAnchors[0];
-      if (Math.hypot(pos.x - first.x, pos.y - first.y) < 14) {
-        finalizePen(true);
-        return;
+    penAltIn = null;
+    penMousePos = pos;
+
+    // 回頭改已放好的點（Illustrator：畫到一半按 Cmd 暫時切直接選取）
+    // 把手可以直接抓；按住 Cmd/Ctrl 時也能抓錨點移動
+    const hr = 7 * uiScale();
+    for (let i = penAnchors.length - 1; i >= 0 && !penEditTarget; i--) {
+      const a = penAnchors[i];
+      if ((e.metaKey || e.ctrlKey) && Math.hypot(pos.x - a.x, pos.y - a.y) < hr) {
+        penEditTarget = { i, key: 'anchor' };
+        break;
+      }
+      for (const key of ['cpOut', 'cpIn']) {
+        const cp = a[key];
+        if (Math.hypot(cp[0], cp[1]) < 1) continue;
+        if (Math.hypot(pos.x - (a.x + cp[0]), pos.y - (a.y + cp[1])) < hr) {
+          penEditTarget = { i, key, smooth: isSmooth(a) };
+          break;
+        }
       }
     }
-    penDragStart = pos;
+    if (penEditTarget) {
+      penDragKind = penEditTarget.key === 'anchor' ? 'anchor' : 'handle';
+      penDragStart = pos;
+      penIsDown = true;
+      render();
+      return;
+    }
+
+    const near = a => a && Math.hypot(pos.x - a.x, pos.y - a.y) < 10 * uiScale();
+    const first = penAnchors[0], last = penAnchors[penAnchors.length - 1];
+    if (penAnchors.length >= 2 && near(first)) {
+      // 點起點 = 閉合；按住拖曳 = 拉出閉合那一段的曲線
+      penDragKind = 'close';
+      penDragStart = { x: first.x, y: first.y };
+    } else if (penAnchors.length >= 1 && near(last)) {
+      penDragKind = 'last';
+      penDragStart = { x: last.x, y: last.y };
+    } else {
+      penDragKind = 'new';
+      penDragStart = pos;
+    }
     penIsDown = true;
+    render();
     return;
   }
 
   // RESIZE HANDLES (all tools that support selection)
   const hName = getHandleAt(pos);
+  if (hName === 'rotate') {
+    const s = shapes.find(sh => sh.id === selectedId);
+    mode = 'rotating';
+    rotateStart = { angle: Math.atan2(pos.y - s.y, pos.x - s.x), rotation: s.rotation || 0 };
+    editMoved = false;
+    canvas.style.cursor = ROTATE_CURSOR;
+    return;
+  }
   if (hName && selectedId !== null) {
     const s = shapes.find(sh => sh.id === selectedId);
     mode = 'resizing';
     resizeHandle = hName;
     resizeOrigin = pos;
     resizeInitShape = JSON.parse(JSON.stringify(s));
+    editMoved = false;
     canvas.style.cursor = 'nwse-resize';
     return;
   }
@@ -1671,10 +2178,21 @@ canvas.addEventListener('mousedown', e => {
   // HIT TEST → drag or deselect
   const hit = hitTest(pos);
   if (hit) {
-    if (selectedId !== hit.id) pushUndo();
-    selectedId = hit.id;
+    let target = hit;
+    dragDup = null;
+    if (e.altKey) {
+      // Alt/Option + 拖曳 = 複製（Illustrator 邏輯）：拖的是副本，原形狀留在原地
+      pushUndo();
+      target = duplicateShape(hit);
+      dragDup = { originalId: hit.id };
+      updateShapeList();
+    }
+    selectedId = target.id;
+    editMoved = false;
     mode = 'dragging';
-    dragOffset = { x: pos.x - hit.x, y: pos.y - hit.y };
+    dragStartPos = pos;
+    dragStartShape = { x: target.x, y: target.y };
+    dragOffset = { x: pos.x - target.x, y: pos.y - target.y };
     canvas.style.cursor = 'move';
     updateRightPanel(); render();
     return;
@@ -1710,9 +2228,26 @@ canvasWrap.addEventListener('mousemove', e => {
 
   if (mode === 'penning') {
     penMousePos = pos;
+    if (penIsDown && penEditTarget) {
+      const a = penAnchors[penEditTarget.i];
+      if (penEditTarget.key === 'anchor') { a.x = pos.x; a.y = pos.y; }
+      else {
+        a[penEditTarget.key] = [pos.x - a.x, pos.y - a.y];
+        // 平滑點另一邊跟著轉；按 Alt 折斷只動這一邊
+        if (penEditTarget.smooth && !e.altKey) alignOpposite(a, penEditTarget.key);
+      }
+      render();
+      return;
+    }
+    // 拖曳中按下 Alt：入口把手停在原地，之後只動出口把手（折角）
+    if (penIsDown && penDragStart && e.altKey && !penAltIn) {
+      penAltIn = [-(pos.x - penDragStart.x), -(pos.y - penDragStart.y)];
+    }
     render();
     return;
   }
+
+  if (mode === 'penEditing') { dragPenEdit(pos, e.altKey); return; }
 
   if (mode === 'brushing' && pendingShape) {
     const rx = pos.x - pendingShape.x;
@@ -1726,6 +2261,15 @@ canvasWrap.addEventListener('mousemove', e => {
   if (mode === 'dragging' && selectedId !== null) {
     const s = shapes.find(sh => sh.id === selectedId);
     if (s) {
+      if (!editMoved) { if (!dragDup) pushUndo(); editMoved = true; }
+      // Shift：只沿水平或垂直方向移動（看哪個方向拖得多）
+      if (e.shiftKey && dragStartPos) {
+        const ddx = pos.x - dragStartPos.x, ddy = pos.y - dragStartPos.y;
+        s.x = dragStartShape.x + (Math.abs(ddx) >= Math.abs(ddy) ? ddx : 0);
+        s.y = dragStartShape.y + (Math.abs(ddx) >= Math.abs(ddy) ? 0 : ddy);
+        render();
+        return;
+      }
       if (s.type === 'path') {
         // For path: move all points by delta
         const newX = pos.x - dragOffset.x;
@@ -1740,9 +2284,24 @@ canvasWrap.addEventListener('mousemove', e => {
     return;
   }
 
+  if (mode === 'rotating' && selectedId !== null && rotateStart) {
+    const s = shapes.find(sh => sh.id === selectedId);
+    if (!s) return;
+    if (!editMoved) { pushUndo(); editMoved = true; }
+    const a = Math.atan2(pos.y - s.y, pos.x - s.x);
+    let deg = rotateStart.rotation + (a - rotateStart.angle) * 180 / Math.PI;
+    deg = e.shiftKey ? Math.round(deg / 15) * 15 : Math.round(deg);   // Shift 每 15° 一格
+    s.rotation = ((deg % 360) + 360) % 360;
+    document.getElementById('sel-rotation').value = s.rotation;
+    document.getElementById('sel-rot-val').textContent = s.rotation + '°';
+    render();
+    return;
+  }
+
   if (mode === 'resizing' && selectedId !== null && resizeInitShape) {
     const s = shapes.find(sh => sh.id === selectedId);
     if (!s) return;
+    if (!editMoved) { pushUndo(); editMoved = true; }
     const dx = pos.x - resizeOrigin.x, dy = pos.y - resizeOrigin.y;
     const rad = (resizeInitShape.rotation || 0) * Math.PI / 180;
     const local = (v, a) => v.x * Math.cos(a) + v.y * Math.sin(a);
@@ -1755,7 +2314,15 @@ canvasWrap.addEventListener('mousemove', e => {
     } else if (s.type === 'text') {
       const sign = (resizeHandle === 'ne' || resizeHandle === 'se') ? 1 : -1;
       s.fontSize = Math.max(8, resizeInitShape.fontSize + sign * ldx * 0.5);
-    } else if (s.type !== 'path' && s.type !== 'brush' && s.type !== 'pen') {
+    } else if (s.type === 'path' || s.type === 'brush' || s.type === 'pen') {
+      // 自由形狀：依外框比例縮放所有點
+      const hw0 = shapeHW(resizeInitShape);
+      const signX = (resizeHandle === 'ne' || resizeHandle === 'se') ? 1 : -1;
+      const signY = (resizeHandle === 'se' || resizeHandle === 'sw') ? 1 : -1;
+      const sx = Math.max(8, hw0.w + signX * ldx) / Math.max(hw0.w, 1);
+      const sy = e.shiftKey ? sx : Math.max(8, hw0.h + signY * ldy) / Math.max(hw0.h, 1);
+      scalePoints(s, resizeInitShape, sx, sy);
+    } else {
       const signX = (resizeHandle === 'ne' || resizeHandle === 'se') ? 1 : -1;
       const signY = (resizeHandle === 'se' || resizeHandle === 'sw') ? 1 : -1;
       s.w = Math.max(16, resizeInitShape.w + signX * ldx * 2);
@@ -1784,8 +2351,9 @@ canvasWrap.addEventListener('mousemove', e => {
   if (mode === 'idle') {
     if (spaceDown) { canvasWrap.style.cursor = 'grab'; return; }
     const h = getHandleAt(pos);
-    if (h) canvas.style.cursor = 'nwse-resize';
-    else if (hitTest(pos)) canvas.style.cursor = 'move';
+    if (h === 'rotate') canvas.style.cursor = ROTATE_CURSOR;
+    else if (h) canvas.style.cursor = 'nwse-resize';
+    else if (hitTest(pos)) canvas.style.cursor = e.altKey ? 'copy' : 'move';
     else canvas.style.cursor = activeTool === 'text' ? 'text' : activeTool === 'select' ? 'default' : 'crosshair';
   }
 });
@@ -1797,18 +2365,15 @@ canvasWrap.addEventListener('mouseup', e => {
     return;
   }
 
-  if (mode === 'penning' && penIsDown && penDragStart) {
-    const pos = canvasPos(e);
-    const dx = pos.x - penDragStart.x;
-    const dy = pos.y - penDragStart.y;
-    penAnchors.push({
-      x: penDragStart.x, y: penDragStart.y,
-      cpIn:  [-dx, -dy],
-      cpOut: [ dx,  dy]
-    });
-    penIsDown = false;
-    penDragStart = null;
+  if (mode === 'penEditing') {
+    penEditDrag = null;
+    mode = 'idle';
     render();
+    return;
+  }
+
+  if (mode === 'penning' && penIsDown && penDragStart) {
+    commitPenDrag(canvasPos(e));
     return;
   }
 
@@ -1816,6 +2381,7 @@ canvasWrap.addEventListener('mouseup', e => {
     const simplified = simplifyPath(brushPoints, 3);
     if (simplified.length >= 2) {
       const shape = { ...pendingShape, id: ++shapeCounter, points: simplified };
+      recenterShape(shape);
       shapes.push(shape);
       selectedId = shape.id;
       updateShapeList(); updateRightPanel();
@@ -1843,6 +2409,16 @@ canvasWrap.addEventListener('mouseup', e => {
     pendingShape = null;
   }
 
+  // Alt 點一下沒拖動：取消複製（跟 Illustrator 一樣，不會原地多一個）
+  if (mode === 'dragging' && dragDup && !editMoved) {
+    shapes = shapes.filter(sh => sh.id !== selectedId);
+    selectedId = dragDup.originalId;
+    undoStack.pop();
+    updateShapeList(); updateRightPanel();
+  }
+  dragDup = null;
+  rotateStart = null;
+
   mode = 'idle';
   resizeInitShape = null;
   canvas.style.cursor = activeTool === 'select' ? 'default' : 'crosshair';
@@ -1852,10 +2428,27 @@ canvasWrap.addEventListener('mouseup', e => {
 
 canvas.addEventListener('dblclick', e => {
   if (mode === 'penning') {
-    // Remove last anchor (double-click added a duplicate from the second click)
-    if (penAnchors.length > 1) penAnchors.pop();
-    finalizePen(false);
+    // 第二下點擊若落在最後錨點上只會收把手，不會多一個點；若真的多出重複點才移除
+    const n = penAnchors.length;
+    if (n > 1 && Math.hypot(penAnchors[n-1].x - penAnchors[n-2].x, penAnchors[n-1].y - penAnchors[n-2].y) < 3) penAnchors.pop();
+    if (mode === 'penning') finalizePen(false);
+    return;
   }
+  const pos = canvasPos(e);
+  // 編輯中雙擊錨點 → 收起手柄變尖角
+  if (penEditId !== null) {
+    const h = penEditHit(pos);
+    if (h && h.kind === 'anchor') {
+      const s = shapes.find(sh => sh.id === penEditId);
+      pushUndo();
+      toggleAnchorSmooth(s, h.i);
+      render();
+    }
+    return;
+  }
+  // 雙擊鋼筆形狀 → 進入錨點編輯
+  const hit = hitTest(pos);
+  if (hit && hit.type === 'pen') enterPenEdit(hit.id);
 });
 
 canvasWrap.addEventListener('mouseleave', () => {
@@ -1863,9 +2456,12 @@ canvasWrap.addEventListener('mouseleave', () => {
     const simplified = simplifyPath(brushPoints, 3);
     if (simplified.length >= 3) {
       const shape = { ...pendingShape, id: ++shapeCounter, points: simplified };
+      recenterShape(shape);
       shapes.push(shape);
       selectedId = shape.id;
       updateShapeList(); updateRightPanel();
+    } else {
+      undoStack.pop();
     }
     brushPoints = []; pendingShape = null;
   }
@@ -1875,6 +2471,13 @@ canvasWrap.addEventListener('mouseleave', () => {
     pendingShape = null;
     updateShapeList(); updateRightPanel();
   }
+  // 鋼筆繪製中離開畫布：路徑保留，正在拉的錨點直接放下
+  if (mode === 'penning') {
+    if (penIsDown && penDragStart) { commitPenDrag(penMousePos || penDragStart); return; }
+    render();
+    return;
+  }
+  if (mode === 'penEditing') { penEditDrag = null; }
   if (mode !== 'panning') mode = 'idle';
   render();
 });
@@ -1890,6 +2493,7 @@ canvasWrap.addEventListener('wheel', e => {
   if (isShapeSelected && isDrawTool) {
     const s = shapes.find(sh => sh.id === selectedId);
     if (!s) return;
+    checkpoint('wheel-' + s.id);
     const delta = e.deltaY > 0 ? -5 : 5;
     if (s.type === 'circle' || s.type === 'blob') {
       s.r = Math.max(8, s.r + delta);
@@ -1897,6 +2501,10 @@ canvasWrap.addEventListener('wheel', e => {
       s.fontSize = Math.max(8, (s.fontSize || 48) + delta);
       document.getElementById('sel-fontsize').value = s.fontSize;
       document.getElementById('sel-fontsize-val').textContent = Math.round(s.fontSize);
+    } else if (s.type === 'pen' || s.type === 'brush' || s.type === 'path') {
+      const hw = shapeHW(s);
+      const k = Math.max(8, hw.w + delta) / Math.max(hw.w, 1);
+      scalePoints(s, JSON.parse(JSON.stringify(s)), k, k);
     } else {
       const ratio = s.h / s.w;
       s.w = Math.max(16, s.w + delta);
@@ -1918,6 +2526,16 @@ canvasWrap.addEventListener('wheel', e => {
   viewScale = newScale;
   applyViewTransform();
 }, { passive: false });
+
+// ─── DUPLICATE ────────────────────────────────────────────
+// 複製形狀並放在原形狀的正上方一層
+function duplicateShape(src, dx = 0, dy = 0) {
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = ++shapeCounter;
+  copy.x += dx; copy.y += dy;
+  shapes.splice(shapes.indexOf(src) + 1, 0, copy);
+  return copy;
+}
 
 // ─── SHAPE CREATION ───────────────────────────────────────
 function createShape(type, x, y) {
@@ -1982,9 +2600,10 @@ function confirmTextInput() {
 
   if (textTargetId !== null) {
     const s = shapes.find(sh => sh.id === textTargetId);
-    if (s) { s.content = text; render(); }
+    if (s && s.content !== text) { pushUndo(); s.content = text; render(); }
     textTargetId = null;
   } else {
+    pushUndo();
     const pos = window._pendingTextPos || { x: canvas.width/2, y: canvas.height/2 };
     const color = document.getElementById('shape-color').value;
     const shape = {
@@ -2009,6 +2628,7 @@ function editTextContent() {
 function updateTextProp(key, val) {
   const s = shapes.find(sh => sh.id === selectedId);
   if (!s) return;
+  checkpoint(key + '-' + s.id);
   s[key] = val;
   if (textEditing && textTargetId === s.id) {
     const input = document.getElementById('text-input');
@@ -2070,6 +2690,7 @@ function setTool(t) {
   if (activeTool === 'pen' && t !== 'pen' && mode === 'penning') {
     penAnchors = []; penMousePos = null; penIsDown = false; mode = 'idle';
   }
+  exitPenEdit();
   activeTool = t;
   document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
   document.getElementById('brush-width-row').style.display = t === 'brush' ? '' : 'none';
@@ -2107,17 +2728,18 @@ function resizeCanvas(w, h) { initCanvas(w, h); }
 // ─── SELECTED SHAPE UPDATES ───────────────────────────────
 function updateSelectedColor(val) {
   const s = shapes.find(sh => sh.id === selectedId);
-  if (s) { s.color = val; render(); }
+  if (s) { checkpoint('color-' + s.id); s.color = val; render(); }
 }
 
 function updateSelectedProp(key, val) {
   const s = shapes.find(sh => sh.id === selectedId);
-  if (s) { s[key] = val; render(); }
+  if (s) { checkpoint(key + '-' + s.id); s[key] = val; render(); }
 }
 
 function setImageMode(mode) {
   const s = shapes.find(sh => sh.id === selectedId);
   if (!s) return;
+  pushUndo();
   s.imageMode = mode;
   s.maskMode = (mode === 'mask'); // keep legacy compat
   document.getElementById('silhouette-color-row').style.display = mode === 'silhouette' ? '' : 'none';
@@ -2126,7 +2748,7 @@ function setImageMode(mode) {
 
 function updateSilhouetteColor(color) {
   const s = shapes.find(sh => sh.id === selectedId);
-  if (s) { s.silhouetteColor = color; render(); }
+  if (s) { checkpoint('silhouette-' + s.id); s.silhouetteColor = color; render(); }
 }
 
 // legacy (kept for safety)
@@ -2143,13 +2765,14 @@ function deleteSelected() {
 
 function clearAll() {
   pushUndo();
-  shapes = []; selectedId = null; shapeCounter = 0;
+  shapes = []; selectedId = null;  // shapeCounter 不歸零，避免 undo 後撞號
   updateShapeList(); updateRightPanel(); render();
 }
 
 function moveShapeUp(id) {
   const idx = shapes.findIndex(s => s.id === id);
   if (idx < shapes.length - 1) {
+    pushUndo();
     [shapes[idx], shapes[idx+1]] = [shapes[idx+1], shapes[idx]];
     updateShapeList(); render();
   }
@@ -2158,6 +2781,7 @@ function moveShapeUp(id) {
 function moveShapeDown(id) {
   const idx = shapes.findIndex(s => s.id === id);
   if (idx > 0) {
+    pushUndo();
     [shapes[idx], shapes[idx-1]] = [shapes[idx-1], shapes[idx]];
     updateShapeList(); render();
   }
@@ -2171,6 +2795,7 @@ function handleImageUpload(e) {
   reader.onload = ev => {
     const img = new Image();
     img.onload = () => {
+      pushUndo();
       const imgId = 'img_' + Date.now();
       loadedImages[imgId] = img;
       const ratio = img.width / img.height;
@@ -2249,6 +2874,8 @@ function updateRightPanel() {
     document.getElementById('sel-fontfamily').value = s.fontFamily || 'Bebas Neue';
   } else { textCtrl.style.display = 'none'; }
 
+  document.getElementById('pen-controls').style.display = s.type === 'pen' ? 'block' : 'none';
+
   const imgCtrl = document.getElementById('img-controls');
   if (s.type === 'image') {
     imgCtrl.style.display = 'block';
@@ -2259,7 +2886,10 @@ function updateRightPanel() {
   } else { imgCtrl.style.display = 'none'; }
 }
 
-function selectShape(id) { selectedId = id; updateRightPanel(); render(); }
+function selectShape(id) {
+  if (penEditId !== null && penEditId !== id) exitPenEdit();
+  selectedId = id; updateRightPanel(); render();
+}
 
 function removeShape(id) {
   pushUndo();
@@ -2338,9 +2968,47 @@ function shapeToSVGClipPath(s, id) {
       const pts = (s.points||[]).map(([px,py])=>`${f(s.x+px)},${f(s.y+py)}`).join(' ');
       inner = `<polygon points="${pts}"/>`; break;
     }
+    case 'pen':   inner = `<path d="${penSVGPath(s)}" ${tr}/>`; break;
+    case 'image': inner = `<rect x="${f(-s.w/2)}" y="${f(-s.h/2)}" width="${f(s.w)}" height="${f(s.h)}" ${tr}/>`; break;
     default: return '';
   }
   return `<clipPath id="${id}">${inner}</clipPath>`;
+}
+
+function penSVGPath(s) {
+  const a = s.anchors || [];
+  if (a.length < 2) return '';
+  const seg = (p, c) => ` C ${f(p.x+p.cpOut[0])} ${f(p.y+p.cpOut[1])} ${f(c.x+c.cpIn[0])} ${f(c.y+c.cpIn[1])} ${f(c.x)} ${f(c.y)}`;
+  let d = `M ${f(a[0].x)} ${f(a[0].y)}`;
+  for (let i = 1; i < a.length; i++) d += seg(a[i-1], a[i]);
+  if (s.closed) d += seg(a[a.length-1], a[0]);
+  return d + ' Z';
+}
+
+// 筆刷用 SVG mask（白色粗線）表達，保持向量；Illustrator 可以正常讀
+function brushSVGMask(s, id) {
+  const pts = s.points || [];
+  if (pts.length < 2) return '';
+  const d = 'M ' + pts.map(([x, y]) => `${f(s.x + x)} ${f(s.y + y)}`).join(' L ');
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${canvas.width}" height="${canvas.height}">` +
+    `<path d="${d}" fill="none" stroke="#fff" stroke-width="${s.strokeWidth || 20}" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${f(s.rotation||0)} ${f(s.x)} ${f(s.y)})"/></mask>`;
+}
+
+// 單一形狀點陣化取樣：回傳落在形狀內的點 [{x,y,col}]
+function sampleShapeDots(s) {
+  const W = canvas.width, H = canvas.height;
+  const tmp = document.createElement('canvas');
+  tmp.width = W; tmp.height = H;
+  const tc = tmp.getContext('2d');
+  drawShapeToCtx(tc, { ...s, opacity: 100 });
+  const data = tc.getImageData(0, 0, W, H).data;
+  const out = [];
+  for (let gy = dotSpacing/2; gy < H; gy += dotSpacing)
+    for (let gx = dotSpacing/2; gx < W; gx += dotSpacing) {
+      const col = sampleDot(data, W, H, gx, gy);
+      if (col) { col[3] = 255; out.push({ x: gx, y: gy, col }); }  // 透明度交給外層群組
+    }
+  return out;
 }
 
 function exportSVG() {
@@ -2351,39 +3019,80 @@ function exportSVG() {
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`);
   parts.push(`<rect width="${W}" height="${H}" fill="${bgColor}"/>`);
 
-  if (fillMode === 'clip') {
-    const defs = shapes.filter(s=>s.type!=='image').map(s=>shapeToSVGClipPath(s,`s${s.id}`)).filter(Boolean);
-    if (defs.length) parts.push(`<defs>${defs.join('')}</defs>`);
-    if (showEmpty) {
-      const empties=[];
-      for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) empties.push(dotSVGShape(gx,gy,dotRadius));
-      parts.push(`<g fill="none" stroke="${dotBorderColor}" stroke-width="${dotBorderWidth}">${empties.join('')}</g>`);
-    }
-    shapes.forEach(s => {
-      if (s.type==='image') return;
-      const op=(s.opacity??100)/100;
-      const allDots=[];
-      for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) allDots.push(dotSVGShape(gx,gy,dotRadius));
-      parts.push(`<g clip-path="url(#s${s.id})" fill="${s.color}" opacity="${op}">${allDots.join('')}</g>`);
+  const grid = () => {
+    const dots = [];
+    for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) dots.push(dotSVGShape(gx,gy,dotRadius));
+    return dots.join('');
+  };
+  // 依顏色分組輸出取樣到的點（含 alpha）
+  const groupedDots = (dots) => {
+    const map = {};
+    dots.forEach(({x,y,col}) => {
+      const a = col[3] >= 250 ? 1 : Math.round(col[3]/255*100)/100;
+      const k = `${col[0]},${col[1]},${col[2]}|${a}`;
+      (map[k] = map[k] || []).push(dotSVGShape(x,y,dotRadius));
     });
+    return Object.entries(map).map(([k, d]) => {
+      const [rgb, a] = k.split('|');
+      return `<g fill="rgb(${rgb})"${a !== '1' ? ` fill-opacity="${a}"` : ''}>${d.join('')}</g>`;
+    }).join('');
+  };
+
+  if (fillMode === 'clip') {
+    const defs = [];
+    const body = [];
+    shapes.forEach(s => {
+      const op = (s.opacity ?? 100) / 100;
+      const isMaskImg = s.type === 'image' && (s.imageMode === 'mask' || s.maskMode);
+      if (isMaskImg) return; // 照片嵌在點裡的模式無法輸出成向量點，SVG 略過
+      if (s.type === 'image' && s.imageMode !== 'silhouette') {
+        // 點點化圖片：每顆點取照片顏色，再用圖片外框切齊
+        const def = shapeToSVGClipPath(s, `s${s.id}`);
+        defs.push(def);
+        body.push(`<g clip-path="url(#s${s.id})" opacity="${op}">${groupedDots(sampleShapeDots(s))}</g>`);
+        return;
+      }
+      if (s.type === 'brush') {
+        const def = brushSVGMask(s, `s${s.id}`);
+        if (!def) return;
+        defs.push(def);
+        body.push(`<g mask="url(#s${s.id})" fill="${s.color}" opacity="${op}">${grid()}</g>`);
+        return;
+      }
+      if (s.type === 'text' || s.type === 'image') {
+        // 文字和剪影：字形無法可靠轉成 SVG 路徑，改輸出「點心落在形狀內」的完整點
+        const color = s.type === 'text' ? s.color : (s.silhouetteColor || '#000000');
+        const dots = sampleShapeDots(s).map(d => dotSVGShape(d.x, d.y, dotRadius)).join('');
+        body.push(`<g fill="${color}" opacity="${op}">${dots}</g>`);
+        return;
+      }
+      const def = shapeToSVGClipPath(s, `s${s.id}`);
+      if (!def) return; // 沒有裁切路徑就不輸出，避免整張畫布被點填滿
+      defs.push(def);
+      body.push(`<g clip-path="url(#s${s.id})" fill="${s.color}" opacity="${op}">${grid()}</g>`);
+    });
+    if (defs.length) parts.push(`<defs>${defs.join('')}</defs>`);
+    if (showEmpty) parts.push(`<g fill="none" stroke="${dotBorderColor}" stroke-width="${dotBorderWidth}">${grid()}</g>`);
+    parts.push(...body);
   } else {
     offCtx.clearRect(0, 0, W, H);
-    shapes.forEach(s => { if (!s.maskMode) drawShapeToCtx(offCtx, s); });
-    const data = offCtx.getImageData(0, 0, W, H).data;
+    const listed = shapes.filter(s => !s.maskMode);
+    const data = rasterize(listed, W, H, false);
+    const cov = coverageData(listed, W, H);
     if (showEmpty) {
       const empties=[];
       for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) {
         const idx=(Math.round(gy)*W+Math.round(gx))*4;
-        if (data[idx+3]<=20) empties.push(dotSVGShape(gx,gy,dotRadius));
+        if (cov[idx+3]<=20) empties.push(dotSVGShape(gx,gy,dotRadius));
       }
       if (empties.length) parts.push(`<g fill="none" stroke="${dotBorderColor}" stroke-width="${dotBorderWidth}">${empties.join('')}</g>`);
     }
-    const colorMap={};
+    const sampled = [];
     for (let gy=dotSpacing/2;gy<H;gy+=dotSpacing) for (let gx=dotSpacing/2;gx<W;gx+=dotSpacing) {
-      const idx=(Math.round(gy)*W+Math.round(gx))*4;
-      if (data[idx+3]>20) { const k=`${data[idx]},${data[idx+1]},${data[idx+2]}`; if(!colorMap[k]) colorMap[k]=[]; colorMap[k].push([gx,gy]); }
+      const col = sampleDotOp(data, cov, W, H, gx, gy);
+      if (col) sampled.push({ x: gx, y: gy, col });
     }
-    for (const [key,dots] of Object.entries(colorMap)) parts.push(`<g fill="rgb(${key})">${dots.map(([x,y])=>dotSVGShape(x,y,dotRadius)).join('')}</g>`);
+    parts.push(groupedDots(sampled));
   }
 
   parts.push('</svg>');
@@ -2397,11 +3106,43 @@ function exportSVG() {
 document.addEventListener('keydown', e => {
   // Don't intercept when typing in text input
   if (textEditing) return;
-  if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+  const el = document.activeElement;
+  // 只有真的在打字的欄位才放行；滑桿、色票、勾選框被點過後 Cmd+Z 仍要能用
+  const NON_TEXT = ['range', 'color', 'checkbox', 'radio', 'file', 'button'];
+  const isTyping = el.tagName === 'TEXTAREA' || el.isContentEditable ||
+    (el.tagName === 'INPUT' && !NON_TEXT.includes(el.type));
+  if (isTyping) return;
 
-  // Undo / Redo
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
+  const k = e.key.toLowerCase();
+
+  // 鋼筆繪製中：Backspace / Delete / Cmd+Z 退回上一個錨點
+  if (mode === 'penning' && (e.key === 'Backspace' || e.key === 'Delete' ||
+      ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey))) {
+    e.preventDefault(); popPenAnchor(); return;
+  }
+
+  // 錨點編輯中：Delete 刪選中的錨點、Esc / Enter 結束
+  if (penEditId !== null && mode !== 'penEditing') {
+    if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); exitPenEdit(); return; }
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      const s = shapes.find(sh => sh.id === penEditId);
+      if (s && penEditSel !== null && s.anchors.length > 2) {
+        pushUndo();
+        s.anchors.splice(penEditSel, 1);
+        penEditSel = null;
+        render();
+      }
+      return;
+    }
+  }
+
+  // Undo / Redo（key 轉小寫：大寫鎖定或 Shift 時是 'Z'）
+  if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); el.blur?.(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); el.blur?.(); redo(); return; }
+
+  // 焦點還在滑桿/下拉選單上時，其他按鍵（方向鍵等）留給它本身
+  if (el.tagName === 'INPUT' || el.tagName === 'SELECT') return;
 
   // Tool shortcuts
   const toolKeys = { v:'select', e:'ellipse', r:'rect', g:'triangle', b:'blob', p:'brush', n:'pen', t:'text' };
@@ -2412,7 +3153,27 @@ document.addEventListener('keydown', e => {
   // Pen tool: Enter = finish open path, Escape = cancel
   if (mode === 'penning') {
     if (e.key === 'Enter') { e.preventDefault(); finalizePen(false); return; }
-    if (e.key === 'Escape') { penAnchors = []; penMousePos = null; penIsDown = false; mode = 'idle'; render(); return; }
+    if (e.key === 'Escape') { penAnchors = []; penMousePos = null; penIsDown = false; penEditTarget = null; mode = 'idle'; render(); return; }
+  }
+
+  // 選取鋼筆形狀時按 Enter → 編輯錨點
+  if (e.key === 'Enter' && selectedId !== null && mode === 'idle') {
+    const s = shapes.find(sh => sh.id === selectedId);
+    if (s && s.type === 'pen') { e.preventDefault(); enterPenEdit(s.id); return; }
+  }
+
+  // Cmd/Ctrl+D：複製選取形狀（往右下偏移一格點距，方便看出來）
+  if ((e.ctrlKey || e.metaKey) && k === 'd' && selectedId !== null) {
+    e.preventDefault();
+    const src = shapes.find(sh => sh.id === selectedId);
+    if (src) {
+      exitPenEdit();
+      pushUndo();
+      const copy = duplicateShape(src, dotSpacing, dotSpacing);
+      selectedId = copy.id;
+      updateShapeList(); updateRightPanel(); render();
+    }
+    return;
   }
 
   // Delete selected
@@ -2427,6 +3188,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const s = shapes.find(sh => sh.id === selectedId);
     if (!s) return;
+    checkpoint('nudge-' + s.id);
     const step = e.shiftKey ? 10 : 1;
     if (e.key === 'ArrowUp')    s.y -= step;
     if (e.key === 'ArrowDown')  s.y += step;
@@ -2463,9 +3225,9 @@ document.addEventListener('mousedown', e => {
 initCanvas(600, 600);
 
 shapes = [
-  { id: ++shapeCounter, type:'ellipse', x:180, y:200, w:260, h:260, color:'#ff4713', rotation:0, opacity:100 },
-  { id: ++shapeCounter, type:'blob',   x:400, y:350, r:140, color:'#3ebf2f', rotation:0, opacity:100, seed:42 },
-  { id: ++shapeCounter, type:'rect',   x:330, y:160, w:160, h:120, color:'#1b5fff', rotation:15, opacity:100, radius:0 },
+  { id: ++shapeCounter, type:'ellipse', x:180, y:200, w:260, h:260, color:'#1b52dd', rotation:0, opacity:100 },
+  { id: ++shapeCounter, type:'blob',   x:400, y:350, r:140, color:'#2185e3', rotation:0, opacity:100, seed:42 },
+  { id: ++shapeCounter, type:'rect',   x:330, y:160, w:160, h:120, color:'#0a1a2b', rotation:15, opacity:100, radius:0 },
 ];
 updateShapeList();
 render();
